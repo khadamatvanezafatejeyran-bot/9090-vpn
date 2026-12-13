@@ -44,6 +44,20 @@ class ConfigureAndroidTest(unittest.TestCase):
             encoding="utf-8",
         )
         (app / "build.gradle.kts").write_text(GRADLE, encoding="utf-8")
+        (self.root / "android/gradle/wrapper").mkdir(parents=True)
+        (self.root / "android/settings.gradle.kts").write_text(
+            """plugins {
+    id("com.android.application") version "9.0.1" apply false
+    id("org.jetbrains.kotlin.android") version "2.3.20" apply false
+}
+""",
+            encoding="utf-8",
+        )
+        (self.root / "android/gradle/wrapper/gradle-wrapper.properties").write_text(
+            "distributionUrl=https\\\\://services.gradle.org/distributions/"
+            "gradle-9.1.0-all.zip\n",
+            encoding="utf-8",
+        )
 
     def tearDown(self):
         self.temp.cleanup()
@@ -67,10 +81,17 @@ class ConfigureAndroidTest(unittest.TestCase):
         manifest = (self.root / "android/app/src/main/AndroidManifest.xml").read_text()
         gradle = (self.root / "android/app/build.gradle.kts").read_text()
         debug_manifest = (self.root / "android/app/src/debug/AndroidManifest.xml").read_text()
+        settings = (self.root / "android/settings.gradle.kts").read_text()
+        wrapper = (
+            self.root / "android/gradle/wrapper/gradle-wrapper.properties"
+        ).read_text()
         self.assertIn("9090 VPN", manifest)
         self.assertIn("ca-app-pub-3940256099942544~3347511713", manifest)
         self.assertIn("minSdk = 23", gradle)
         self.assertIn("targetSdk = 36", gradle)
+        self.assertIn('id("com.android.application") version "8.11.1"', settings)
+        self.assertIn('id("org.jetbrains.kotlin.android") version "2.2.20"', settings)
+        self.assertIn("gradle-8.14.3-all.zip", wrapper)
         self.assertIn('android:usesCleartextTraffic="true"', debug_manifest)
 
     def test_release_configuration_uses_owner_keystore_and_real_ad_ids(self):

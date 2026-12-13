@@ -7,6 +7,9 @@ import sys
 
 
 TEST_ADMOB_APP_ID = "ca-app-pub-3940256099942544~3347511713"
+ANDROID_GRADLE_PLUGIN_VERSION = "8.11.1"
+KOTLIN_PLUGIN_VERSION = "2.2.20"
+GRADLE_VERSION = "8.14.3"
 
 
 def required(name):
@@ -48,6 +51,40 @@ def configure_android_sdk():
     text = text.replace("minSdk = flutter.minSdkVersion", "minSdk = 23", 1)
     text = text.replace("targetSdk = flutter.targetSdkVersion", "targetSdk = 36", 1)
     gradle.write_text(text, encoding="utf-8")
+
+    settings = Path("android/settings.gradle.kts")
+    if not settings.is_file():
+        sys.exit("Android Gradle settings file is missing.")
+    text = settings.read_text(encoding="utf-8")
+    text, android_replacements = re.subn(
+        r'(id\("com\.android\.application"\)\s+version ")[^"]+("\s+apply false)',
+        rf"\g<1>{ANDROID_GRADLE_PLUGIN_VERSION}\g<2>",
+        text,
+        count=1,
+    )
+    text, kotlin_replacements = re.subn(
+        r'(id\("org\.jetbrains\.kotlin\.android"\)\s+version ")[^"]+("\s+apply false)',
+        rf"\g<1>{KOTLIN_PLUGIN_VERSION}\g<2>",
+        text,
+        count=1,
+    )
+    if not android_replacements or not kotlin_replacements:
+        sys.exit("Could not configure Android and Kotlin Gradle plugin versions.")
+    settings.write_text(text, encoding="utf-8")
+
+    wrapper = Path("android/gradle/wrapper/gradle-wrapper.properties")
+    if not wrapper.is_file():
+        sys.exit("Gradle wrapper properties file is missing.")
+    text, wrapper_replacements = re.subn(
+        r"(?m)^distributionUrl=.*$",
+        "distributionUrl=https\\\\://services.gradle.org/distributions/"
+        f"gradle-{GRADLE_VERSION}-all.zip",
+        wrapper.read_text(encoding="utf-8"),
+        count=1,
+    )
+    if not wrapper_replacements:
+        sys.exit("Could not configure the Gradle wrapper version.")
+    wrapper.write_text(text, encoding="utf-8")
 
 
 def configure_debug_cleartext():
