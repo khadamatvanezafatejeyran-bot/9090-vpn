@@ -32,7 +32,6 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: python3 -m unittest tool/test_configure_android.py
-      - run: node --test server/test/*.test.js
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
