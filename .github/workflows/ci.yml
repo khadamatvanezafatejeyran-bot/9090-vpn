@@ -34,7 +34,7 @@ jobs:
       - run: python3 -m unittest tool/test_configure_android.py
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.44.0'
           cache: true
       - name: Generate Android project scaffolding
         run: |
