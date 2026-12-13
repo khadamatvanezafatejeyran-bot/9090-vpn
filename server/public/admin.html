@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>پنل مدیریت 9090 VPN</title>
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand-mark">9</div>
+      <div><h1>9090 VPN</h1><p>پنل مدیریت سرورها</p></div>
+    </header>
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    <section id="login-panel" class="panel">
+      <h2>ورود مدیر</h2>
+      <form id="login-form">
+        <label>نام کاربری<input name="username" autocomplete="username" required></label>
+        <label>گذرواژه<input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">ورود</button>
+      </form>
+    </section>
+    <section id="dashboard" class="hidden">
+      <div class="section-title"><h2>سرورها</h2><button id="logout" class="secondary">خروج</button></div>
+      <section class="panel">
+        <h3 id="form-title">افزودن سرور</h3>
+        <form id="server-form">
+          <input type="hidden" name="id">
+          <div class="grid">
+            <label>نام سرور<input name="name" maxlength="80" required></label>
+            <label>کد کشور (دو حرف)<input name="countryCode" maxlength="2" placeholder="DE" required></label>
+            <label>موتور<select name="engine"><option value="xray">Xray</option><option value="wireguard">WireGuard</option></select></label>
+            <label>پروتکل<select name="protocol" id="protocol"><option value="vless">VLESS</option><option value="vmess">VMess</option><option value="trojan">Trojan</option><option value="shadowsocks">Shadowsocks</option><option value="socks">SOCKS</option><option value="hysteria">Hysteria</option><option value="hysteria2">Hysteria2</option><option value="xray-json">Xray JSON</option></select></label>
+          </div>
+          <label>کانفیگ <textarea name="config" rows="8" spellcheck="false" autocomplete="off" required></textarea></label>
+          <label class="check"><input name="enabled" type="checkbox" checked> فعال برای کاربران</label>
+          <div class="actions"><button type="submit">ذخیرهٔ امن</button><button type="button" id="cancel-edit" class="secondary hidden">لغو ویرایش</button></div>
+        </form>
+        <p class="hint">کانفیگ‌ها در پایگاه‌داده رمزگذاری می‌شوند. هرگز کلید یا کانفیگ را در مخزن، پیام‌ها یا لاگ‌ها قرار ندهید.</p>
+      </section>
+      <section id="server-list" class="server-list" aria-live="polite"></section>
+    </section>
+  </main>
+</body>
+</html>

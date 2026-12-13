@@ -1,0 +1,24 @@
+:root{color-scheme:dark;--bg:#081321;--panel:#111f32;--line:#24364d;--text:#f4f7fc;--muted:#9eb0c8;--accent:#36d4bd;--danger:#ff8c9d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#152b44,var(--bg) 62%);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+.shell{width:min(920px,100%);margin:0 auto;padding:30px 18px 60px}
+header,.section-title,.actions{display:flex;align-items:center;gap:14px}
+header{margin-bottom:26px}.brand-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#29d9c0,#3479ff);font-size:30px;font-weight:900}
+h1,h2,h3,p{margin:0}header p,.hint{color:var(--muted)}h1{font-size:22px}
+.panel,.server-card{background:color-mix(in srgb,var(--panel),transparent 4%);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+h2{font-size:20px;margin-bottom:15px}h3{font-size:17px;margin-bottom:13px}
+label{display:grid;gap:7px;margin:12px 0;color:#d9e3f2;font-size:14px}
+input,select,textarea{width:100%;border:1px solid #344962;border-radius:10px;background:#091627;color:var(--text);padding:11px 12px;font:inherit}
+textarea{direction:ltr;text-align:left;resize:vertical;font:13px/1.5 ui-monospace,monospace}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+button{border:0;border-radius:10px;background:var(--accent);color:#071321;padding:10px 18px;font:inherit;font-weight:750;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.secondary{background:#263951;color:var(--text)}.danger{background:#4b2330;color:#ffdce1}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.check{display:flex;align-items:center;gap:9px}.check input{width:auto}
+.actions{margin-top:14px}.section-title{justify-content:space-between;margin:26px 0 12px}
+.notice{min-height:26px;color:var(--accent);margin-bottom:8px}.notice.error{color:var(--danger)}
+.hint{font-size:12px;margin-top:12px}.server-list{margin-top:18px}
+.server-card h3{margin:0}.server-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.meta{color:var(--muted);font-size:13px;margin:6px 0 14px}.server-actions{display:flex;gap:8px}
+.hidden{display:none!important}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.panel{padding:16px}.server-head{align-items:flex-start;flex-direction:column}}

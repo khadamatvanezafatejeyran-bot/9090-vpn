@@ -1,0 +1,388 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+import 'models/server_profile.dart';
+import 'services/ads_service.dart';
+import 'services/api_service.dart';
+import 'services/vpn_service.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const NovaVpnApp());
+  unawaited(AdsService.instance.initialize());
+}
+
+class NovaVpnApp extends StatelessWidget {
+  const NovaVpnApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: '9090 VPN',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          brightness: Brightness.dark,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF35D0BA),
+            brightness: Brightness.dark,
+            surface: const Color(0xFF101A2B),
+          ),
+          scaffoldBackgroundColor: const Color(0xFF091321),
+          useMaterial3: true,
+        ),
+        home: const HomePage(),
+      );
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key, this.api});
+
+  final ApiService? api;
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  late final ApiService _api;
+  final _vpn = VpnService.instance;
+  final List<ServerProfile> _servers = [];
+  StreamSubscription<VpnConnectionState>? _stateSubscription;
+  ServerProfile? _selected;
+  VpnConnectionState _state = VpnConnectionState.disconnected;
+  String? _error;
+  bool _loading = true;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _api = widget.api ?? ApiService();
+    _state = _vpn.currentState;
+    _stateSubscription = _vpn.stateChanges.listen((state) {
+      if (mounted) setState(() => _state = state);
+    });
+    unawaited(_loadServers());
+  }
+
+  @override
+  void dispose() {
+    _stateSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadServers() async {
+    try {
+      final servers = await _api.fetchServers();
+      if (!mounted) return;
+      setState(() {
+        _servers
+          ..clear()
+          ..addAll(servers);
+        _selected ??= servers.isEmpty ? null : servers.first;
+        if (_selected != null &&
+            !servers.any((item) => item.id == _selected!.id)) {
+          _selected = servers.isEmpty ? null : servers.first;
+        }
+        _error = servers.isEmpty ? 'فعلاً سروری در پنل فعال نشده است.' : null;
+      });
+    } catch (error) {
+      if (mounted) setState(() => _error = _errorMessage(error));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _connectOrDisconnect() async {
+    if (_busy) return;
+    if (_state == VpnConnectionState.connected) {
+      await _disconnect();
+      return;
+    }
+    final selected = _selected;
+    if (selected == null) {
+      _showMessage('ابتدا یک سرور انتخاب کنید.');
+      return;
+    }
+
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final profile = await _api.fetchProfile(selected.id);
+      await AdsService.instance.showBeforeConnect();
+      await _vpn.connect(
+        profile: profile.config!,
+        remark: profile.name,
+        wireguard: profile.engine == VpnEngine.wireguard,
+      );
+      if (mounted) {
+        _showMessage('موتور VPN فعال شد.');
+        unawaited(AdsService.instance.showAfterConnected());
+      }
+    } catch (error) {
+      if (mounted) setState(() => _error = _errorMessage(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _disconnect() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await _vpn.disconnect();
+    } catch (error) {
+      if (mounted) setState(() => _error = _errorMessage(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _errorMessage(Object error) {
+    if (error is ApiException) return error.message;
+    if (error is VpnPermissionException) return 'مجوز اتصال VPN داده نشد.';
+    if (error is VpnConnectionTimeoutException) {
+      return 'اتصال در زمان مجاز برقرار نشد.';
+    }
+    if (error is FormatException) return 'قالب کانفیگ سرور معتبر نیست.';
+    if (error is VpnConnectionBusyException) {
+      return 'یک عملیات اتصال در حال انجام است.';
+    }
+    return 'اتصال انجام نشد. وضعیت سرور را بررسی و دوباره تلاش کنید.';
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String _stateLabel() => switch (_state) {
+        VpnConnectionState.disconnected => 'آمادهٔ اتصال',
+        VpnConnectionState.connecting => 'در حال اتصال...',
+        VpnConnectionState.connected =>
+          'موتور VPN فعال است؛ ترافیک جداگانه تأیید نشده',
+        VpnConnectionState.error => 'اتصال برقرار نشد',
+      };
+
+  String _engineName(VpnEngine engine) =>
+      engine == VpnEngine.wireguard ? 'WireGuard' : 'Xray';
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    final connected = _state == VpnConnectionState.connected;
+    return Scaffold(
+      appBar: AppBar(
+        centerTitle: true,
+        title: const Text(
+          '9090 VPN',
+          style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.4),
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'بارگذاری دوبارهٔ سرورها',
+            onPressed: _loading || _busy ? null : _loadServers,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(26),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF172D43), Color(0xFF102238)],
+                      ),
+                      border: Border.all(color: accent.withValues(alpha: .28)),
+                    ),
+                    child: Column(
+                      children: [
+                        Image.asset(
+                          'assets/images/9090-vpn-logo.png',
+                          width: 96,
+                          height: 96,
+                          fit: BoxFit.contain,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          connected ? 'ENGINE ACTIVE' : '9090 VPN',
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _stateLabel(),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: connected ? accent : Colors.white70,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        SizedBox(
+                          width: 150,
+                          height: 150,
+                          child: OutlinedButton(
+                            onPressed:
+                                _loading || _busy ? null : _connectOrDisconnect,
+                            style: OutlinedButton.styleFrom(
+                              shape: const CircleBorder(),
+                              side: BorderSide(color: accent, width: 2),
+                              backgroundColor: accent.withValues(alpha: .09),
+                            ),
+                            child: _busy
+                                ? const CircularProgressIndicator()
+                                : Icon(
+                                    connected
+                                        ? Icons.stop_rounded
+                                        : Icons.power_settings_new,
+                                    size: 54,
+                                    color: accent,
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          connected
+                              ? 'برای قطع اتصال لمس کنید'
+                              : 'برای اتصال لمس کنید',
+                          style: const TextStyle(color: Colors.white60),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  const Text(
+                    'انتخاب سرور',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 10),
+                  if (_loading)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: CircularProgressIndicator(),
+                      ),
+                    ),
+                  if (!_loading && _servers.isEmpty)
+                    _EmptyServers(
+                      message: _error ?? 'فهرست سرورها خالی است.',
+                      onRetry: _loadServers,
+                    ),
+                  ..._servers.map((server) {
+                    final chosen = server.id == _selected?.id;
+                    return Card(
+                      color: const Color(0xFF101A2B),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                        side: BorderSide(
+                          color: chosen ? accent : Colors.white10,
+                        ),
+                      ),
+                      child: ListTile(
+                        enabled: !connected && !_busy,
+                        leading: Icon(
+                          chosen
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_off,
+                          color: chosen ? accent : Colors.white54,
+                        ),
+                        title: Text(server.name),
+                        subtitle: Text(
+                          '${server.countryCode} · ${_engineName(server.engine)} · ${server.protocol}',
+                        ),
+                        onTap: () => setState(() => _selected = server),
+                      ),
+                    );
+                  }),
+                  if (_error != null && _servers.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _error!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Color(0xFFFF9EAA)),
+                    ),
+                  ],
+                  const SizedBox(height: 14),
+                  const Text(
+                    'کانفیگ سرور هنگام اتصال از پنل دریافت می‌شود و در اپ ذخیره نمی‌شود. '
+                    'در صورت آماده‌نبودن تبلیغ، اتصال ادامه می‌یابد.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white38,
+                      fontSize: 11,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const _HomeBanner(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HomeBanner extends StatelessWidget {
+  const _HomeBanner();
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: AdsService.instance,
+        builder: (context, _) {
+          final ad = AdsService.instance.bannerAd;
+          if (ad == null) return const SizedBox.shrink();
+          return SafeArea(
+            top: false,
+            child: Container(
+              alignment: Alignment.center,
+              padding: const EdgeInsets.only(top: 6),
+              child: SizedBox(
+                width: ad.size.width.toDouble(),
+                height: ad.size.height.toDouble(),
+                child: AdWidget(ad: ad),
+              ),
+            ),
+          );
+        },
+      );
+}
+
+class _EmptyServers extends StatelessWidget {
+  const _EmptyServers({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Text(message, textAlign: TextAlign.center),
+          ),
+          OutlinedButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh),
+            label: const Text('تلاش دوباره'),
+          ),
+        ],
+      );
+}
