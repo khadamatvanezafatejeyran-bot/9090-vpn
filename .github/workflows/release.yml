@@ -47,6 +47,18 @@ jobs:
           --dart-define=API_BASE_URL="${API_BASE_URL}"
           --dart-define=ADMOB_BANNER_AD_UNIT_ID="${ADMOB_BANNER_AD_UNIT_ID}"
           --dart-define=ADMOB_INTERSTITIAL_AD_UNIT_ID="${ADMOB_INTERSTITIAL_AD_UNIT_ID}"
+      - name: Verify release bundle uses the owner's private signing certificate
+        run: |
+          BUNDLE=build/app/outputs/bundle/release/app-release.aab
+          test -s "$BUNDLE"
+          ACTUAL_SHA256="$(keytool -printcert -jarfile "$BUNDLE" | awk -F': ' '/SHA256:/{print $2; exit}')"
+          EXPECTED_SHA256="8D:D6:F6:9C:A2:8A:E9:45:14:53:98:C4:EC:15:B5:B3:48:52:E9:52:CA:68:75:D0:D3:C6:92:70:82:05:39:AE"
+          if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
+            echo "Release bundle certificate does not match the owner's private key. Artifact will not be uploaded."
+            echo "Actual SHA-256: $ACTUAL_SHA256"
+            exit 1
+          fi
+          echo "Release bundle certificate matches the owner's private key."
       - uses: actions/upload-artifact@v4
         with:
           name: 9090-vpn-${{ github.run_number }}.aab
