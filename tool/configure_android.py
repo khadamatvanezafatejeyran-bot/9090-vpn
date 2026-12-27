@@ -146,7 +146,8 @@ def configure_release_signing():
 
     if 'val keystoreProperties = java.util.Properties()' not in text:
         text = (
-            'val keystoreProperties = java.util.Properties()\n'
+            'import java.util.Properties\n\n'
+            'val keystoreProperties = Properties()\n'
             'val keystorePropertiesFile = rootProject.file("key.properties")\n'
             'keystoreProperties.load(keystorePropertiesFile.inputStream())\n\n'
             + text
@@ -156,10 +157,10 @@ def configure_release_signing():
         marker = "    buildTypes {"
         signing = """    signingConfigs {
         create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = file(keystoreProperties["storeFile"] as String)
-            storePassword = keystoreProperties["storePassword"] as String
+            keyAlias = keystoreProperties["keyAlias"].toString()
+            keyPassword = keystoreProperties["keyPassword"].toString()
+            storeFile = file(keystoreProperties["storeFile"].toString())
+            storePassword = keystoreProperties["storePassword"].toString()
         }
     }
 
