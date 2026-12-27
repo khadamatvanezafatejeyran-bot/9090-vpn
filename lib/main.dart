@@ -85,6 +85,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    AppStrings.languageNotifier.addListener(_onLanguageChanged);
     _api = widget.api ?? ApiService();
     _state = _vpn.currentState;
     _stateSubscription = _vpn.stateChanges.listen((state) {
@@ -93,8 +94,13 @@ class _HomePageState extends State<HomePage> {
     unawaited(_loadServers());
   }
 
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    AppStrings.languageNotifier.removeListener(_onLanguageChanged);
     _stateSubscription?.cancel();
     super.dispose();
   }
