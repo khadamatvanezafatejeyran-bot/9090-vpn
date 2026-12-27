@@ -9,10 +9,12 @@ import 'services/api_service.dart';
 import 'services/vpn_service.dart';
 import 'pages/settings_page.dart';
 import 'services/app_theme_controller.dart';
+import 'localization/app_strings.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppThemeController.instance.load();
+  await AppStrings.loadSavedLanguage();
   runApp(const NovaVpnApp());
   unawaited(AdsService.instance.initialize());
 }
@@ -23,9 +25,12 @@ class NovaVpnApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: AppThemeController.instance,
-        builder: (context, _) {
-          return MaterialApp(
-            title: '9090 VPN',
+        builder: (context, _) => ValueListenableBuilder<String>(
+          valueListenable: AppStrings.languageNotifier,
+          builder: (context, languageCode, _) {
+            final strings = AppStrings.of(languageCode);
+            return MaterialApp(
+            title: strings.appName,
             debugShowCheckedModeBanner: false,
             themeMode: AppThemeController.instance.mode,
             theme: ThemeData(
@@ -46,9 +51,14 @@ class NovaVpnApp extends StatelessWidget {
               scaffoldBackgroundColor: const Color(0xFF091321),
               useMaterial3: true,
             ),
+            builder: (context, child) => Directionality(
+              textDirection: strings.textDirection,
+              child: child ?? const SizedBox.shrink(),
+            ),
             home: const HomePage(),
           );
-        },
+          },
+        ),
       );
 }
 
@@ -179,13 +189,15 @@ class _HomePageState extends State<HomePage> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  String _stateLabel() => switch (_state) {
-        VpnConnectionState.disconnected => 'آمادهٔ اتصال',
-        VpnConnectionState.connecting => 'در حال اتصال...',
-        VpnConnectionState.connected =>
-          'موتور VPN فعال است؛ ترافیک جداگانه تأیید نشده',
-        VpnConnectionState.error => 'اتصال برقرار نشد',
-      };
+  String _stateLabel() {
+    final strings = AppStrings.of(AppStrings.languageNotifier.value);
+    return switch (_state) {
+      VpnConnectionState.disconnected => strings.disconnected,
+      VpnConnectionState.connecting => strings.connecting,
+      VpnConnectionState.connected => strings.connected,
+      VpnConnectionState.error => strings.error,
+    };
+  }
 
   String _engineName(VpnEngine engine) =>
       engine == VpnEngine.wireguard ? 'WireGuard' : 'Xray';
@@ -205,7 +217,7 @@ class _HomePageState extends State<HomePage> {
         ),
         actions: [
           IconButton(
-            tooltip: 'تنظیمات',
+            tooltip: AppStrings.of(AppStrings.languageNotifier.value).settings,
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -216,7 +228,7 @@ class _HomePageState extends State<HomePage> {
             icon: const Icon(Icons.settings_outlined),
           ),
           IconButton(
-            tooltip: 'بارگذاری دوبارهٔ سرورها',
+            tooltip: AppStrings.of(AppStrings.languageNotifier.value).refresh,
             onPressed: _loading || _busy ? null : _loadServers,
             icon: const Icon(Icons.refresh),
           ),
@@ -300,7 +312,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                   const SizedBox(height: 22),
                   const Text(
-                    'انتخاب سرور',
+                    AppStrings.of(AppStrings.languageNotifier.value).selectServer,
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 10),
