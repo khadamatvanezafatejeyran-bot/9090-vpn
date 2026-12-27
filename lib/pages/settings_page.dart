@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/app_theme_controller.dart';
 import '../services/installed_apps_service.dart';
 import 'speed_test_page.dart';
+import '../localization/app_strings.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -14,7 +15,7 @@ class SettingsPage extends StatelessWidget {
     final color = Theme.of(context).colorScheme.primary;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('تنظیمات'), centerTitle: true),
+      appBar: AppBar(title: Text(AppStrings.of(AppStrings.languageNotifier.value).settings), centerTitle: true),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -164,18 +165,16 @@ class _LanguageTile extends StatefulWidget {
 
 class _LanguageTileState extends State<_LanguageTile> {
   static const _languages = <(String, String)>[
-    ('fa', 'فارسی'), ('en', 'English'), ('zh', '中文'), ('hi', 'हिन्दी'),
-    ('es', 'Español'), ('ar', 'العربية'), ('fr', 'Français'), ('bn', 'বাংলা'),
-    ('pt', 'Português'), ('ru', 'Русский'), ('ur', 'اردو'),
-    ('id', 'Bahasa Indonesia'), ('de', 'Deutsch'), ('ja', '日本語'),
-    ('sw', 'Kiswahili'), ('mr', 'मराठी'), ('te', 'తెలుగు'),
-    ('tr', 'Türkçe'), ('ko', '한국어'), ('ta', 'தமிழ்'),
-    ('vi', 'Tiếng Việt'), ('it', 'Italiano'), ('th', 'ไทย'),
-    ('jv', 'Basa Jawa'), ('gu', 'ગુજરાતી'), ('kn', 'ಕನ್ನಡ'),
-    ('pa', 'ਪੰਜਾਬੀ'), ('pl', 'Polski'), ('uk', 'Українська'),
-    ('nl', 'Nederlands'), ('ro', 'Română'), ('hu', 'Magyar'),
-    ('cs', 'Čeština'), ('el', 'Ελληνικά'), ('he', 'עברית'),
-    ('ms', 'Bahasa Melayu'), ('fil', 'Filipino'),
+    ('fa', 'فارسی'), ('en', 'English'), ('ar', 'العربية'), ('tr', 'Türkçe'),
+    ('az', 'Azərbaycanca'), ('ur', 'اردو'), ('hi', 'हिन्दी'), ('bn', 'বাংলা'),
+    ('zh', '中文'), ('ja', '日本語'), ('ko', '한국어'), ('id', 'Bahasa Indonesia'),
+    ('ms', 'Bahasa Melayu'), ('th', 'ไทย'), ('vi', 'Tiếng Việt'), ('tl', 'Tagalog'),
+    ('ru', 'Русский'), ('uk', 'Українська'), ('de', 'Deutsch'), ('fr', 'Français'),
+    ('es', 'Español'), ('pt', 'Português'), ('it', 'Italiano'), ('nl', 'Nederlands'),
+    ('pl', 'Polski'), ('sv', 'Svenska'), ('no', 'Norsk'), ('da', 'Dansk'),
+    ('fi', 'Suomi'), ('el', 'Ελληνικά'), ('he', 'עברית'), ('fa-AF', 'دری'),
+    ('sw', 'Kiswahili'), ('ro', 'Română'), ('cs', 'Čeština'), ('hu', 'Magyar'),
+    ('sr', 'Српски'),
   ];
 
   String _selected = 'fa';
@@ -189,7 +188,7 @@ class _LanguageTileState extends State<_LanguageTile> {
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() => _selected = prefs.getString('app_language') ?? 'fa');
+    setState(() => _selected = AppStrings.normalizeCode(prefs.getString('app_language')));
   }
 
   Future<void> _choose() async {
@@ -212,8 +211,7 @@ class _LanguageTileState extends State<_LanguageTile> {
     );
 
     if (language == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('app_language', language);
+    await AppStrings.setLanguage(language);
     if (mounted) setState(() => _selected = language);
   }
 
@@ -229,7 +227,7 @@ class _LanguageTileState extends State<_LanguageTile> {
         Icons.language_rounded,
         color: Theme.of(context).colorScheme.primary,
       ),
-      title: const Text('زبان'),
+      title: Text(AppStrings.of(AppStrings.languageNotifier.value).language),
       subtitle: Text(language.$2),
       trailing: const Icon(Icons.chevron_left_rounded),
       onTap: _choose,
