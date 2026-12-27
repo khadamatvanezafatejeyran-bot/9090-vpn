@@ -193,6 +193,8 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final foreground = Theme.of(context).colorScheme.onSurface;
     final connected = _state == VpnConnectionState.connected;
     return Scaffold(
       appBar: AppBar(
@@ -232,7 +234,7 @@ class _HomePageState extends State<HomePage> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(26),
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF172D43), Color(0xFF102238)],
+                        colors: dark\n                            ? const [Color(0xFF172D43), Color(0xFF102238)]\n                            : [Theme.of(context).colorScheme.primaryContainer, Theme.of(context).colorScheme.surfaceContainerHighest],
                       ),
                       border: Border.all(color: accent.withValues(alpha: .28)),
                     ),
@@ -258,7 +260,7 @@ class _HomePageState extends State<HomePage> {
                           _stateLabel(),
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: connected ? accent : Colors.white70,
+                            color: connected ? accent : foreground.withValues(alpha: .7),
                           ),
                         ),
                         const SizedBox(height: 18),
@@ -289,7 +291,7 @@ class _HomePageState extends State<HomePage> {
                           connected
                               ? 'برای قطع اتصال لمس کنید'
                               : 'برای اتصال لمس کنید',
-                          style: const TextStyle(color: Colors.white60),
+                          style: TextStyle(color: foreground.withValues(alpha: .6)),
                         ),
                       ],
                     ),
@@ -315,11 +317,11 @@ class _HomePageState extends State<HomePage> {
                   ..._servers.map((server) {
                     final chosen = server.id == _selected?.id;
                     return Card(
-                      color: const Color(0xFF101A2B),
+                      color: Theme.of(context).colorScheme.surface,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15),
                         side: BorderSide(
-                          color: chosen ? accent : Colors.white10,
+                          color: chosen ? accent : Theme.of(context).colorScheme.outlineVariant,
                         ),
                       ),
                       child: ListTile(
