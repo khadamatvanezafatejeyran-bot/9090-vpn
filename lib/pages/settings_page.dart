@@ -13,28 +13,28 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
+    final strings = AppStrings.of(AppStrings.languageNotifier.value);
 
     return Scaffold(
       appBar: AppBar(title: Text(AppStrings.of(AppStrings.languageNotifier.value).settings), centerTitle: true),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _Section(title: 'حساب کاربری', children: [
+          _Section(title: strings.ui('account'), children: [
             _InfoTile(
               icon: Icons.workspace_premium_outlined,
-              title: 'اشتراک',
-              subtitle: 'وضعیت فعلی: رایگان',
-              onTap: () => _showInfo(context, 'اشتراک',
-                  'در این نسخه خرید یا اشتراک پولی فعال نیست.'),
+              title: strings.ui('subscription'),
+              subtitle: strings.ui('freeStatus'),
+              onTap: () => _showInfo(context, strings.ui('subscription'), strings.ui('noPaidPlan')),
             ),
             const _LanguageTile(),
           ]),
           const SizedBox(height: 14),
-          _Section(title: 'اتصال و عملکرد', children: [
+          _Section(title: strings.ui('connectionPerformance'), children: [
             ListTile(
               leading: Icon(Icons.speed_rounded, color: color),
-              title: const Text('تست سرعت'),
-              subtitle: const Text('اندازه‌گیری تأخیر و سرعت اینترنت'),
+              title: Text(strings.ui('speedTest')),
+              subtitle: Text(strings.ui('latencySpeed')),
               trailing: const Icon(Icons.chevron_left_rounded),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -44,8 +44,8 @@ class SettingsPage extends StatelessWidget {
             ),
             _InfoTile(
               icon: Icons.apps_rounded,
-              title: 'تونل‌کردن برنامه‌ها',
-              subtitle: 'انتخاب برنامه‌هایی که از VPN استفاده می‌کنند',
+              title: strings.ui('appTunneling'),
+              subtitle: strings.ui('appTunnelingSubtitle'),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const AppSelectionPage(),
@@ -54,16 +54,16 @@ class SettingsPage extends StatelessWidget {
             ),
           ]),
           const SizedBox(height: 14),
-          _Section(title: 'شخصی‌سازی', children: [
+          _Section(title: strings.ui('customization'), children: [
             AnimatedBuilder(
               animation: AppThemeController.instance,
               builder: (context, _) => SwitchListTile(
                 secondary: Icon(Icons.palette_outlined, color: color),
-                title: const Text('تم تاریک'),
+                title: Text(strings.ui('darkTheme')),
                 subtitle: Text(
                   AppThemeController.instance.isDark
-                      ? 'حالت تاریک فعال است'
-                      : 'حالت روشن فعال است',
+                      ? strings.ui('darkEnabled')
+                      : strings.ui('lightEnabled'),
                 ),
                 value: AppThemeController.instance.isDark,
                 onChanged: AppThemeController.instance.setDark,
@@ -71,20 +71,20 @@ class SettingsPage extends StatelessWidget {
             ),
           ]),
           const SizedBox(height: 14),
-          _Section(title: 'راهنما و اطلاعات', children: [
+          _Section(title: strings.ui('helpInfo'), children: [
             _InfoTile(
               icon: Icons.mail_outline_rounded,
-              title: 'تماس با ما',
+              title: strings.ui('contact'),
               subtitle: '9090vpnproxy@gmail.com',
               onTap: () => _showContact(context),
             ),
             _InfoTile(
               icon: Icons.privacy_tip_outlined,
-              title: 'سیاست حریم خصوصی',
-              subtitle: 'اطلاعات و نحوه استفاده برنامه',
+              title: strings.ui('privacy'),
+              subtitle: strings.ui('privacySubtitle'),
               onTap: () => _showInfo(
                 context,
-                'سیاست حریم خصوصی',
+                strings.ui('privacy'),
                 'برنامه برای دریافت فهرست سرورها و کانفیگ انتخاب‌شده با API '
                     'ارتباط برقرار می‌کند. تنظیمات تم، زبان و انتخاب برنامه‌ها '
                     'روی دستگاه ذخیره می‌شوند. تبلیغات از Google Mobile Ads '
@@ -93,11 +93,11 @@ class SettingsPage extends StatelessWidget {
             ),
             _InfoTile(
               icon: Icons.info_outline_rounded,
-              title: 'درباره ما',
-              subtitle: 'درباره برنامه 9090 VPN',
+              title: strings.ui('about'),
+              subtitle: strings.ui('aboutSubtitle'),
               onTap: () => _showInfo(
                 context,
-                'درباره ما',
+                strings.ui('about'),
                 '9090 VPN یک برنامهٔ اندرویدی VPN با پشتیبانی از موتورهای '
                     'Xray و WireGuard است. تنظیم تونل برنامه‌ها فعلاً فقط '
                     'برای اتصال‌های Xray اعمال می‌شود.',
@@ -123,7 +123,7 @@ class SettingsPage extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('بستن'),
+            child: Text(AppStrings.of(AppStrings.languageNotifier.value).ui('close')),
           ),
         ],
       ),
@@ -134,7 +134,7 @@ class SettingsPage extends StatelessWidget {
     return showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('تماس با ما'),
+        title: Text(AppStrings.of(AppStrings.languageNotifier.value).ui('contact')),
         content: const SelectableText('9090vpnproxy@gmail.com'),
         actions: [
           TextButton(
@@ -144,7 +144,7 @@ class SettingsPage extends StatelessWidget {
               );
               if (context.mounted) Navigator.of(context).pop();
             },
-            child: const Text('کپی ایمیل'),
+            child: Text(AppStrings.of(AppStrings.languageNotifier.value).ui('copyEmail')),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -252,7 +252,7 @@ class _VersionTileState extends State<_VersionTile> {
       future: _version,
       builder: (context, snapshot) => ListTile(
         leading: const Icon(Icons.info_outline),
-        title: const Text('نسخه'),
+        title: Text(AppStrings.of(AppStrings.languageNotifier.value).ui('version')),
         subtitle: Text(snapshot.data ?? (snapshot.hasError ? 'نامشخص' : '...')),
       ),
     );
@@ -313,21 +313,17 @@ class _AppSelectionPageState extends State<AppSelectionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('تونل‌کردن برنامه‌ها'), centerTitle: true),
+      appBar: AppBar(title: Text(AppStrings.of(AppStrings.languageNotifier.value).ui('appTunneling')), centerTitle: true),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Center(child: Text('بارگذاری برنامه‌ها انجام نشد: $_error'))
+              ? Center(child: Text('${AppStrings.of(AppStrings.languageNotifier.value).ui('appsLoadError')}$_error'))
               : ListView(
                   children: [
                     const Padding(
                       padding: EdgeInsets.all(16),
                       child: Text(
-                        'برنامه‌های انتخاب‌شده از VPN استفاده می‌کنند. '
-                        'اگر برنامه‌ای انتخاب نشود، VPN برای همه فعال است. '
-                        'این انتخاب برای Xray اعمال می‌شود؛ WireGuard فعلاً '
-                        'از انتخاب برنامه پشتیبانی نمی‌کند. پس از تغییر، '
-                        'اتصال VPN را دوباره برقرار کنید.',
+                        AppStrings.of(AppStrings.languageNotifier.value).ui('appsTunnelHelp'),
                       ),
                     ),
                     for (final app in _apps)
