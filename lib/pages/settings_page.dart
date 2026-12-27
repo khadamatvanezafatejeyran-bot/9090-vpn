@@ -85,7 +85,7 @@ class SettingsPage extends StatelessWidget {
               onTap: () => _showInfo(
                 context,
                 strings.ui('privacy'),
-                'The app contacts its API to retrieve the server list and selected configuration. Theme, language, and app-selection settings are stored on the device. Ads use Google Mobile Ads.',
+                AppStrings.of(AppStrings.languageNotifier.value).ui('privacyContent'),
               ),
             ),
             _InfoTile(
@@ -95,7 +95,7 @@ class SettingsPage extends StatelessWidget {
               onTap: () => _showInfo(
                 context,
                 strings.ui('about'),
-                '9090 VPN is an Android VPN app supporting Xray and WireGuard engines. App tunneling currently applies to Xray connections only.',
+                AppStrings.of(AppStrings.languageNotifier.value).ui('aboutContent'),
               ),
             ),
             const _VersionTile(),
