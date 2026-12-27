@@ -96,6 +96,18 @@ jobs:
           test -s "$APK"
           test -s "$AAB"
 
+          # Add the installed Android SDK Build Tools directory to PATH.
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          BUILD_TOOLS_DIR="$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          if [ -z "$BUILD_TOOLS_DIR" ] || [ ! -x "$BUILD_TOOLS_DIR/apksigner" ]; then
+            echo "Android SDK Build Tools apksigner was not found."
+            echo "SDK root: $SDK_ROOT"
+            ls -la "$SDK_ROOT/build-tools" || true
+            exit 1
+          fi
+          export PATH="$BUILD_TOOLS_DIR:$PATH"
+          echo "Using apksigner from: $BUILD_TOOLS_DIR"
+
           EXPECTED_SHA256="8DD6F69CA28AE945145398C4EC15B5B34852E952CA6875D0D3C69270820539AE"
           APK_SHA256="$(apksigner verify --print-certs "$APK" | awk '/Signer #1 certificate SHA-256 digest:/ {print toupper($NF); exit}')"
           AAB_SHA256="$(keytool -printcert -jarfile "$AAB" | awk -F': ' '/SHA256:/{gsub(/:/, "", $2); print toupper($2); exit}')"
