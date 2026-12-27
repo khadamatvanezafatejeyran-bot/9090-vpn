@@ -176,11 +176,8 @@ def configure_release_signing():
     if match is None:
         sys.exit("Could not locate the Android release build type.")
     release_body = match.group(2)
-    debug_assignment = 'signingConfig = signingConfigs.getByName("debug")'
     release_assignment = 'signingConfig = signingConfigs.getByName("release")'
-    if debug_assignment in release_body:
-        release_body = release_body.replace(debug_assignment, release_assignment, 1)
-    elif release_assignment not in release_body:
+    if release_assignment not in release_body:
         release_body = "\n            " + release_assignment + release_body
     text = text[:match.start()] + match.group(1) + release_body + match.group(3) + text[match.end():]
     gradle.write_text(text, encoding="utf-8")
