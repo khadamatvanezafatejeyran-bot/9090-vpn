@@ -7,6 +7,7 @@ import 'models/server_profile.dart';
 import 'services/ads_service.dart';
 import 'services/api_service.dart';
 import 'services/vpn_service.dart';
+import 'pages/settings_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -185,6 +186,17 @@ class _HomePageState extends State<HomePage> {
           style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.4),
         ),
         actions: [
+          IconButton(
+            tooltip: 'تنظیمات',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const SettingsPage(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.settings_outlined),
+          ),
           IconButton(
             tooltip: 'بارگذاری دوبارهٔ سرورها',
             onPressed: _loading || _busy ? null : _loadServers,
