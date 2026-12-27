@@ -112,7 +112,7 @@ class _HomePageState extends State<HomePage> {
             !servers.any((item) => item.id == _selected!.id)) {
           _selected = servers.isEmpty ? null : servers.first;
         }
-        _error = servers.isEmpty ? 'فعلاً سروری در پنل فعال نشده است.' : null;
+        _error = servers.isEmpty ? AppStrings.of(AppStrings.languageNotifier.value).ui('noServerInPanel') : null;
       });
     } catch (error) {
       if (mounted) setState(() => _error = _errorMessage(error));
@@ -129,7 +129,7 @@ class _HomePageState extends State<HomePage> {
     }
     final selected = _selected;
     if (selected == null) {
-      _showMessage('ابتدا یک سرور انتخاب کنید.');
+      _showMessage(AppStrings.of(AppStrings.languageNotifier.value).ui('selectServerFirst'));
       return;
     }
 
@@ -146,7 +146,7 @@ class _HomePageState extends State<HomePage> {
         wireguard: profile.engine == VpnEngine.wireguard,
       );
       if (mounted) {
-        _showMessage('موتور VPN فعال شد.');
+        _showMessage(AppStrings.of(AppStrings.languageNotifier.value).ui('vpnEngineActive'));
         unawaited(AdsService.instance.showAfterConnected());
       }
     } catch (error) {
@@ -262,7 +262,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          connected ? 'ENGINE ACTIVE' : '9090 VPN',
+                          connected ? AppStrings.of(AppStrings.languageNotifier.value).ui('engineActive') : '9090 VPN',
                           style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -303,8 +303,8 @@ class _HomePageState extends State<HomePage> {
                         const SizedBox(height: 10),
                         Text(
                           connected
-                              ? 'برای قطع اتصال لمس کنید'
-                              : 'برای اتصال لمس کنید',
+                              ? AppStrings.of(AppStrings.languageNotifier.value).ui('tapDisconnect')
+                              : AppStrings.of(AppStrings.languageNotifier.value).ui('tapConnect'),
                           style: TextStyle(color: foreground.withValues(alpha: .6)),
                         ),
                       ],
@@ -325,7 +325,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                   if (!_loading && _servers.isEmpty)
                     _EmptyServers(
-                      message: _error ?? 'فهرست سرورها خالی است.',
+                      message: _error ?? AppStrings.of(AppStrings.languageNotifier.value).ui('emptyServers'),
                       onRetry: _loadServers,
                     ),
                   ..._servers.map((server) {
@@ -364,8 +364,7 @@ class _HomePageState extends State<HomePage> {
                   ],
                   const SizedBox(height: 14),
                   const Text(
-                    'کانفیگ سرور هنگام اتصال از پنل دریافت می‌شود و در اپ ذخیره نمی‌شود. '
-                    'در صورت آماده‌نبودن تبلیغ، اتصال ادامه می‌یابد.',
+                    AppStrings.of(AppStrings.languageNotifier.value).ui('configFetched'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white38,
@@ -425,7 +424,7 @@ class _EmptyServers extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('تلاش دوباره'),
+            label: Text(AppStrings.of(AppStrings.languageNotifier.value).ui('retry')),
           ),
         ],
       );
