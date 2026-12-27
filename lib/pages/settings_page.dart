@@ -85,10 +85,7 @@ class SettingsPage extends StatelessWidget {
               onTap: () => _showInfo(
                 context,
                 strings.ui('privacy'),
-                'برنامه برای دریافت فهرست سرورها و کانفیگ انتخاب‌شده با API '
-                    'ارتباط برقرار می‌کند. تنظیمات تم، زبان و انتخاب برنامه‌ها '
-                    'روی دستگاه ذخیره می‌شوند. تبلیغات از Google Mobile Ads '
-                    'استفاده می‌کند.',
+                'The app contacts its API to retrieve the server list and selected configuration. Theme, language, and app-selection settings are stored on the device. Ads use Google Mobile Ads.',
               ),
             ),
             _InfoTile(
@@ -98,9 +95,7 @@ class SettingsPage extends StatelessWidget {
               onTap: () => _showInfo(
                 context,
                 strings.ui('about'),
-                '9090 VPN یک برنامهٔ اندرویدی VPN با پشتیبانی از موتورهای '
-                    'Xray و WireGuard است. تنظیم تونل برنامه‌ها فعلاً فقط '
-                    'برای اتصال‌های Xray اعمال می‌شود.',
+                '9090 VPN is an Android VPN app supporting Xray and WireGuard engines. App tunneling currently applies to Xray connections only.',
               ),
             ),
             const _VersionTile(),
@@ -148,7 +143,7 @@ class SettingsPage extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('بستن'),
+            child: Text(AppStrings.of(AppStrings.languageNotifier.value).ui('close')),
           ),
         ],
       ),
@@ -177,7 +172,7 @@ class _LanguageTileState extends State<_LanguageTile> {
     ('sr', 'Српски'),
   ];
 
-  String _selected = 'fa';
+  String _selected = 'en';
 
   @override
   void initState() {
@@ -219,7 +214,7 @@ class _LanguageTileState extends State<_LanguageTile> {
   Widget build(BuildContext context) {
     final language = _languages.firstWhere(
       (item) => item.$1 == _selected,
-      orElse: () => _languages.first,
+      orElse: () => _languages.firstWhere((item) => item.$1 == 'en'),
     );
 
     return ListTile(
@@ -253,7 +248,7 @@ class _VersionTileState extends State<_VersionTile> {
       builder: (context, snapshot) => ListTile(
         leading: const Icon(Icons.info_outline),
         title: Text(AppStrings.of(AppStrings.languageNotifier.value).ui('version')),
-        subtitle: Text(snapshot.data ?? (snapshot.hasError ? 'نامشخص' : '...')),
+        subtitle: Text(snapshot.data ?? (snapshot.hasError ? 'Unknown' : '...')),
       ),
     );
   }
@@ -320,11 +315,9 @@ class _AppSelectionPageState extends State<AppSelectionPage> {
               ? Center(child: Text('${AppStrings.of(AppStrings.languageNotifier.value).ui('appsLoadError')}$_error'))
               : ListView(
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Text(
-                        AppStrings.of(AppStrings.languageNotifier.value).ui('appsTunnelHelp'),
-                      ),
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(AppStrings.of(AppStrings.languageNotifier.value).ui('appsTunnelHelp')),
                     ),
                     for (final app in _apps)
                       CheckboxListTile(
