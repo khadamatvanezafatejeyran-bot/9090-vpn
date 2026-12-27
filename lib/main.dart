@@ -172,15 +172,15 @@ class _HomePageState extends State<HomePage> {
 
   String _errorMessage(Object error) {
     if (error is ApiException) return error.message;
-    if (error is VpnPermissionException) return 'مجوز اتصال VPN داده نشد.';
+    if (error is VpnPermissionException) return 'VPN permission was not granted.';
     if (error is VpnConnectionTimeoutException) {
-      return 'اتصال در زمان مجاز برقرار نشد.';
+      return 'The connection could not be established in time.';
     }
-    if (error is FormatException) return 'قالب کانفیگ سرور معتبر نیست.';
+    if (error is FormatException) return 'The server configuration format is invalid.';
     if (error is VpnConnectionBusyException) {
-      return 'یک عملیات اتصال در حال انجام است.';
+      return 'A connection operation is already in progress.';
     }
-    return 'اتصال انجام نشد. وضعیت سرور را بررسی و دوباره تلاش کنید.';
+    return 'Connection failed. Check the server status and try again.';
   }
 
   void _showMessage(String message) {
@@ -311,7 +311,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   const SizedBox(height: 22),
-                  const Text(
+                  Text(
                     AppStrings.of(AppStrings.languageNotifier.value).selectServer,
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
@@ -363,7 +363,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ],
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     AppStrings.of(AppStrings.languageNotifier.value).ui('configFetched'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
