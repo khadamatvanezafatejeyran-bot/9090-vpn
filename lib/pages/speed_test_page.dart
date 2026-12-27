@@ -59,7 +59,7 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
         const SizedBox(height: 24),
         FilledButton.icon(onPressed: _running ? null : _run,
           icon: _running ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.play_arrow_rounded),
-          label: Text(_running ? AppStrings.of(AppStrings.languageNotifier.value).ui(_running ? 'speedRunning' : 'speedStart'))),
+          label: Text(AppStrings.of(AppStrings.languageNotifier.value).ui(_running ? 'speedRunning' : 'speedStart'))),
         const SizedBox(height: 12),
         Text(AppStrings.of(AppStrings.languageNotifier.value).ui('speedInfo'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
       ]),
