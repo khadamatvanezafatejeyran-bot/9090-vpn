@@ -7,8 +7,29 @@ import '../services/installed_apps_service.dart';
 import 'speed_test_page.dart';
 import '../localization/app_strings.dart';
 
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  @override
+  void initState() {
+    super.initState();
+    AppStrings.languageNotifier.addListener(_onLanguageChanged);
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    AppStrings.languageNotifier.removeListener(_onLanguageChanged);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +198,18 @@ class _LanguageTileState extends State<_LanguageTile> {
   @override
   void initState() {
     super.initState();
+    AppStrings.languageNotifier.addListener(_onLanguageChanged);
     _load();
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    AppStrings.languageNotifier.removeListener(_onLanguageChanged);
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -270,7 +302,18 @@ class _AppSelectionPageState extends State<AppSelectionPage> {
   @override
   void initState() {
     super.initState();
+    AppStrings.languageNotifier.addListener(_onLanguageChanged);
     _load();
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    AppStrings.languageNotifier.removeListener(_onLanguageChanged);
+    super.dispose();
   }
 
   Future<void> _load() async {
