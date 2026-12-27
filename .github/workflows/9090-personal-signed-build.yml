@@ -1,0 +1,114 @@
+name: 9090 VPN - Personal Signed Build
+
+on:
+  push:
+    branches:
+      - feature/settings-page
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-personal-signed-build:
+    name: Build APK and AAB with owner's private key
+    runs-on: ubuntu-latest
+    env:
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+      ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+      ADMOB_BANNER_AD_UNIT_ID: ${{ vars.ADMOB_BANNER_AD_UNIT_ID }}
+      ADMOB_INTERSTITIAL_AD_UNIT_ID: ${{ vars.ADMOB_INTERSTITIAL_AD_UNIT_ID }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+
+    steps:
+      - name: Checkout settings branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/settings-page
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          cache: true
+
+      - name: Validate release settings and configure private signing
+        run: |
+          test -n "$API_BASE_URL"
+          case "$API_BASE_URL" in https://*) ;; *) echo "API_BASE_URL must use HTTPS"; exit 1 ;; esac
+          test -n "$ADMOB_APP_ID"
+          test -n "$ADMOB_BANNER_AD_UNIT_ID"
+          test -n "$ADMOB_INTERSTITIAL_AD_UNIT_ID"
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+          test -n "$ANDROID_STORE_PASSWORD"
+          if [ ! -f android/gradlew ]; then
+            flutter create --platforms=android --org com.nova9090 .
+          fi
+          python3 tool/configure_android.py --release
+
+      - name: Resolve Flutter dependencies
+        run: flutter pub get
+
+      - name: Build installable release APK
+        run: |
+          flutter build apk --release \
+            --build-name="1.0.${GITHUB_RUN_NUMBER}" \
+            --build-number="${GITHUB_RUN_NUMBER}" \
+            --dart-define=API_BASE_URL="${API_BASE_URL}" \
+            --dart-define=ADMOB_BANNER_AD_UNIT_ID="${ADMOB_BANNER_AD_UNIT_ID}" \
+            --dart-define=ADMOB_INTERSTITIAL_AD_UNIT_ID="${ADMOB_INTERSTITIAL_AD_UNIT_ID}"
+
+      - name: Build Google Play release bundle
+        run: |
+          flutter build appbundle --release \
+            --build-name="1.0.${GITHUB_RUN_NUMBER}" \
+            --build-number="${GITHUB_RUN_NUMBER}" \
+            --dart-define=API_BASE_URL="${API_BASE_URL}" \
+            --dart-define=ADMOB_BANNER_AD_UNIT_ID="${ADMOB_BANNER_AD_UNIT_ID}" \
+            --dart-define=ADMOB_INTERSTITIAL_AD_UNIT_ID="${ADMOB_INTERSTITIAL_AD_UNIT_ID}"
+
+      - name: Verify APK and AAB use the owner's private signing certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          AAB=build/app/outputs/bundle/release/app-release.aab
+          test -s "$APK"
+          test -s "$AAB"
+
+          EXPECTED_SHA256="8DD6F69CA28AE945145398C4EC15B5B34852E952CA6875D0D3C69270820539AE"
+          APK_SHA256="$(apksigner verify --print-certs "$APK" | awk '/Signer #1 certificate SHA-256 digest:/ {print toupper($NF); exit}')"
+          AAB_SHA256="$(keytool -printcert -jarfile "$AAB" | awk -F': ' '/SHA256:/{gsub(/:/, "", $2); print toupper($2); exit}')"
+
+          if [ "$APK_SHA256" != "$EXPECTED_SHA256" ]; then
+            echo "APK certificate does not match the owner's private key. No artifact will be uploaded."
+            echo "APK SHA-256: $APK_SHA256"
+            exit 1
+          fi
+          if [ "$AAB_SHA256" != "$EXPECTED_SHA256" ]; then
+            echo "AAB certificate does not match the owner's private key. No artifact will be uploaded."
+            echo "AAB SHA-256: $AAB_SHA256"
+            exit 1
+          fi
+          echo "Both APK and AAB match the owner's private signing certificate."
+
+      - name: Upload verified release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: 9090-vpn-personal-signed-${{ github.run_number }}
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
