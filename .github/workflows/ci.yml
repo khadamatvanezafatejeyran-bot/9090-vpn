@@ -47,9 +47,3 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze --fatal-infos
       - run: flutter test
-      - run: flutter build apk --debug --build-number "${GITHUB_RUN_NUMBER}" --dart-define=API_BASE_URL=https://api.9090vpn.example
-      - uses: actions/upload-artifact@v4
-        with:
-          name: 9090-vpn-debug-${{ github.run_number }}
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: error
