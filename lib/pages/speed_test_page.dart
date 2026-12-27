@@ -15,6 +15,22 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
   double? _latencyMs;
   double? _downloadMbps;
 
+  @override
+  void initState() {
+    super.initState();
+    AppStrings.languageNotifier.addListener(_onLanguageChanged);
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    AppStrings.languageNotifier.removeListener(_onLanguageChanged);
+    super.dispose();
+  }
+
   Future<void> _run() async {
     if (_running) return;
     setState(() { _running = true; _error = null; _latencyMs = null; _downloadMbps = null; });
