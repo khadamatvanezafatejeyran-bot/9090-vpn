@@ -613,5 +613,56 @@ class AppStrings {
         it: 'Aggiornamento rapido',
         zh: '快速刷新',
       );
+
+  // UI labels not yet present in the original phrase catalog.
+  // Persian is supplied directly; other existing language buckets fall back to English.
+  String ui(String key) {
+    const values = <String, Map<String, String>>{
+      'account': {'fa': 'حساب کاربری', 'en': 'Account'},
+      'subscription': {'fa': 'اشتراک', 'en': 'Subscription'},
+      'freeStatus': {'fa': 'وضعیت فعلی: رایگان', 'en': 'Current status: Free'},
+      'noPaidPlan': {'fa': 'در این نسخه خرید یا اشتراک پولی فعال نیست.', 'en': 'Purchases and paid subscriptions are not available in this version.'},
+      'connectionPerformance': {'fa': 'اتصال و عملکرد', 'en': 'Connection & performance'},
+      'speedTest': {'fa': 'تست سرعت', 'en': 'Speed test'},
+      'latencySpeed': {'fa': 'اندازه‌گیری تأخیر و سرعت اینترنت', 'en': 'Measure internet latency and speed'},
+      'appTunneling': {'fa': 'تونل‌کردن برنامه‌ها', 'en': 'App tunneling'},
+      'appTunnelingSubtitle': {'fa': 'انتخاب برنامه‌هایی که از VPN استفاده می‌کنند', 'en': 'Choose which apps use the VPN'},
+      'customization': {'fa': 'شخصی‌سازی', 'en': 'Personalization'},
+      'darkTheme': {'fa': 'تم تاریک', 'en': 'Dark theme'},
+      'darkEnabled': {'fa': 'حالت تاریک فعال است', 'en': 'Dark mode is enabled'},
+      'lightEnabled': {'fa': 'حالت روشن فعال است', 'en': 'Light mode is enabled'},
+      'helpInfo': {'fa': 'راهنما و اطلاعات', 'en': 'Help & information'},
+      'contact': {'fa': 'تماس با ما', 'en': 'Contact us'},
+      'privacy': {'fa': 'سیاست حریم خصوصی', 'en': 'Privacy policy'},
+      'privacySubtitle': {'fa': 'اطلاعات و نحوه استفاده برنامه', 'en': 'Information about app data and usage'},
+      'about': {'fa': 'درباره ما', 'en': 'About us'},
+      'aboutSubtitle': {'fa': 'درباره برنامه 9090 VPN', 'en': 'About the 9090 VPN app'},
+      'version': {'fa': 'نسخه', 'en': 'Version'},
+      'close': {'fa': 'بستن', 'en': 'Close'},
+      'copyEmail': {'fa': 'کپی ایمیل', 'en': 'Copy email'},
+      'appsLoadError': {'fa': 'بارگذاری برنامه‌ها انجام نشد: ', 'en': 'Could not load apps: '},
+      'appsTunnelHelp': {'fa': 'برنامه‌های انتخاب‌شده از VPN استفاده می‌کنند. اگر برنامه‌ای انتخاب نشود، VPN برای همه فعال است. این انتخاب برای Xray اعمال می‌شود؛ WireGuard فعلاً از انتخاب برنامه پشتیبانی نمی‌کند. پس از تغییر، اتصال VPN را دوباره برقرار کنید.', 'en': 'Selected apps use the VPN. If no app is selected, the VPN applies to all apps. App selection currently applies to Xray only; WireGuard does not support per-app selection. Reconnect the VPN after changing this setting.'},
+      'tapDisconnect': {'fa': 'برای قطع اتصال لمس کنید', 'en': 'Tap to disconnect'},
+      'tapConnect': {'fa': 'برای اتصال لمس کنید', 'en': 'Tap to connect'},
+      'engineActive': {'fa': 'موتور فعال است', 'en': 'ENGINE ACTIVE'},
+      'emptyServers': {'fa': 'فهرست سرورها خالی است.', 'en': 'The server list is empty.'},
+      'retry': {'fa': 'تلاش دوباره', 'en': 'Try again'},
+      'selectServerFirst': {'fa': 'ابتدا یک سرور انتخاب کنید.', 'en': 'Please select a server first.'},
+      'vpnEngineActive': {'fa': 'موتور VPN فعال شد.', 'en': 'VPN engine activated.'},
+      'noServerInPanel': {'fa': 'فعلاً سروری در پنل فعال نشده است.', 'en': 'No server is currently enabled in the admin panel.'},
+      'configFetched': {'fa': 'کانفیگ سرور هنگام اتصال از پنل دریافت می‌شود و در اپ ذخیره نمی‌شود. در صورت آماده‌نبودن تبلیغ، اتصال ادامه می‌یابد.', 'en': 'The server configuration is fetched from the panel when connecting and is not stored in the app. Connection continues if an ad is unavailable.'},
+      'speedLatency': {'fa': 'تأخیر: ', 'en': 'Latency: '},
+      'speedRunning': {'fa': 'در حال اندازه‌گیری', 'en': 'Measuring'},
+      'speedStart': {'fa': 'شروع تست سرعت', 'en': 'Start speed test'},
+      'speedInfo': {'fa': 'اندازه‌گیری با سرور عمومی Cloudflare انجام می‌شود؛ نتیجه به مسیر شبکه و وضعیت VPN وابسته است.', 'en': 'The test uses a public Cloudflare server; results depend on network routing and VPN status.'},
+      'speedTimeout': {'fa': 'پاسخ سرور سنجش سرعت دیر رسید؛ دوباره تلاش کنید.', 'en': 'The speed-test server responded too slowly. Please try again.'},
+      'speedPingError': {'fa': 'پاسخ سرور سنجش سرعت معتبر نبود.', 'en': 'The speed-test server returned an invalid response.'},
+      'speedDownloadError': {'fa': 'دریافت داده برای سنجش سرعت کامل نشد.', 'en': 'The speed-test download did not complete.'},
+      'speedTimeError': {'fa': 'زمان اندازه‌گیری معتبر نیست.', 'en': 'The measurement time is invalid.'},
+    };
+    final language = _langBucket == 'fa' ? 'fa' : 'en';
+    return values[key]?[language] ?? values[key]?['en'] ?? key;
+  }
+
 }
 
