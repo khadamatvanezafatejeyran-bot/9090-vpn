@@ -172,15 +172,15 @@ class _HomePageState extends State<HomePage> {
 
   String _errorMessage(Object error) {
     if (error is ApiException) return error.message;
-    if (error is VpnPermissionException) return 'VPN permission was not granted.';
+    if (error is VpnPermissionException) return AppStrings.of(AppStrings.languageNotifier.value).ui('vpnPermissionError');
     if (error is VpnConnectionTimeoutException) {
-      return 'The connection could not be established in time.';
+      return AppStrings.of(AppStrings.languageNotifier.value).ui('connectionTimeout');
     }
-    if (error is FormatException) return 'The server configuration format is invalid.';
+    if (error is FormatException) return AppStrings.of(AppStrings.languageNotifier.value).ui('invalidConfig');
     if (error is VpnConnectionBusyException) {
-      return 'A connection operation is already in progress.';
+      return AppStrings.of(AppStrings.languageNotifier.value).ui('connectionBusy');
     }
-    return 'Connection failed. Check the server status and try again.';
+    return AppStrings.of(AppStrings.languageNotifier.value).ui('connectionFailed');
   }
 
   void _showMessage(String message) {
