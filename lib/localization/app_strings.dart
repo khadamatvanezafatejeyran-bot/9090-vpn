@@ -601,26 +601,13 @@ class AppStrings {
         vi: 'Cài đặt',
       );
 
-  String get refresh => _pick(
-        en: 'Quick refresh',
-        fa: 'رفرش سریع',
-        ar: 'تحديث سريع',
-        ur: 'فوری ریفریش',
-        he: 'רענון מהיר',
-        tr: 'Hızlı yenile',
-        ru: 'Быстрое обновление',
-        es: 'Actualizar rápido',
-        fr: 'Actualisation rapide',
-        de: 'Schnellaktualisierung',
-        pt: 'Atualização rápida',
-        it: 'Aggiornamento rapido',
-        zh: '快速刷新',
-      );
+  String get refresh => ui('refresh');
 
   // Shared labels for screens that were previously hard-coded.
   // The 20 translation buckets match the existing _pick() catalog.
   String ui(String key) {
     const translations = <String, Map<String, String>>{
+      'refresh': {'en':'Refresh','fa':'بروزرسانی','ar':'تحديث','ur':'ریفریش','he':'רענון','tr':'Yenile','ru':'Обновить','es':'Actualizar','fr':'Actualiser','de':'Aktualisieren','pt':'Atualizar','it':'Aggiorna','zh':'刷新','ja':'更新','ko':'새로고침','hi':'रीफ़्रेश','bn':'রিফ্রেশ','id':'Segarkan','th':'รีเฟรช','vi':'Làm mới'},
       'account': {'en':'Account','fa':'حساب کاربری','ar':'الحساب','ur':'اکاؤنٹ','he':'חשבון','tr':'Hesap','ru':'Аккаунт','es':'Cuenta','fr':'Compte','de':'Konto','pt':'Conta','it':'Account','zh':'账户','ja':'アカウント','ko':'계정','hi':'खाता','bn':'অ্যাকাউন্ট','id':'Akun','th':'บัญชี','vi':'Tài khoản'},
       'subscription': {'en':'Subscription','fa':'اشتراک','ar':'الاشتراك','ur':'سبسکرپشن','he':'מנוי','tr':'Abonelik','ru':'Подписка','es':'Suscripción','fr':'Abonnement','de':'Abonnement','pt':'Assinatura','it':'Abbonamento','zh':'订阅','ja':'サブスクリプション','ko':'구독','hi':'सदस्यता','bn':'সাবস্ক্রিপশন','id':'Langganan','th':'การสมัครสมาชิก','vi':'Đăng ký'},
       'freeStatus': {'en':'Current plan: Free','fa':'وضعیت فعلی: رایگان','ar':'الخطة الحالية: مجانية','ur':'موجودہ پلان: مفت','he':'התוכנית הנוכחית: חינם','tr':'Mevcut plan: Ücretsiz','ru':'Текущий план: Бесплатный','es':'Plan actual: Gratis','fr':'Offre actuelle : Gratuite','de':'Aktueller Tarif: Kostenlos','pt':'Plano atual: Grátis','it':'Piano attuale: Gratuito','zh':'当前套餐：免费','ja':'現在のプラン：無料','ko':'현재 요금제: 무료','hi':'वर्तमान योजना: निःशुल्क','bn':'বর্তমান প্ল্যান: বিনামূল্যে','id':'Paket saat ini: Gratis','th':'แพ็กเกจปัจจุบัน: ฟรี','vi':'Gói hiện tại: Miễn phí'},
