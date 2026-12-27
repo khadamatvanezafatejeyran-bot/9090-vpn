@@ -1,0 +1,67 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+class SpeedTestPage extends StatefulWidget {
+  const SpeedTestPage({super.key});
+  @override
+  State<SpeedTestPage> createState() => _SpeedTestPageState();
+}
+
+class _SpeedTestPageState extends State<SpeedTestPage> {
+  bool _running = false;
+  String? _error;
+  double? _latencyMs;
+  double? _downloadMbps;
+
+  Future<void> _run() async {
+    if (_running) return;
+    setState(() { _running = true; _error = null; _latencyMs = null; _downloadMbps = null; });
+    final client = http.Client();
+    try {
+      final pingWatch = Stopwatch()..start();
+      final ping = await client.get(Uri.https('speed.cloudflare.com', '/__down', {'bytes': '0'})).timeout(const Duration(seconds: 15));
+      pingWatch.stop();
+      if (ping.statusCode != 200) throw Exception('پاسخ سرور سنجش سرعت معتبر نبود.');
+      const bytes = 5000000;
+      final downloadWatch = Stopwatch()..start();
+      final response = await client.get(Uri.https('speed.cloudflare.com', '/__down', {'bytes': '$bytes'})).timeout(const Duration(seconds: 45));
+      downloadWatch.stop();
+      if (response.statusCode != 200 || response.bodyBytes.length != bytes) throw Exception('دریافت داده برای سنجش سرعت کامل نشد.');
+      final seconds = downloadWatch.elapsedMicroseconds / 1000000;
+      if (seconds <= 0) throw Exception('زمان اندازه‌گیری معتبر نیست.');
+      if (mounted) setState(() {
+        _latencyMs = pingWatch.elapsedMicroseconds / 1000;
+        _downloadMbps = (bytes * 8) / seconds / 1000000;
+      });
+    } on TimeoutException {
+      if (mounted) setState(() => _error = 'پاسخ سرور سنجش سرعت دیر رسید؛ دوباره تلاش کنید.');
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      client.close();
+      if (mounted) setState(() => _running = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('تست سرعت'), centerTitle: true),
+    body: Center(child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.speed_rounded, size: 64),
+        const SizedBox(height: 18),
+        if (_latencyMs != null) Text('تأخیر: ${_latencyMs!.toStringAsFixed(0)} ms', style: Theme.of(context).textTheme.titleLarge),
+        if (_downloadMbps != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text('${_downloadMbps!.toStringAsFixed(2)} Mbps', style: Theme.of(context).textTheme.headlineMedium)),
+        if (_error != null) ...[const SizedBox(height: 12), Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.error))],
+        const SizedBox(height: 24),
+        FilledButton.icon(onPressed: _running ? null : _run,
+          icon: _running ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.play_arrow_rounded),
+          label: Text(_running ? 'در حال اندازه‌گیری' : 'شروع تست سرعت')),
+        const SizedBox(height: 12),
+        Text('اندازه‌گیری با سرور عمومی Cloudflare انجام می‌شود؛ نتیجه به مسیر شبکه و وضعیت VPN وابسته است.', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+      ]),
+    )),
+  );
+}
