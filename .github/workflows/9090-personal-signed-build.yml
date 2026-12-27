@@ -15,9 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       API_BASE_URL: ${{ vars.API_BASE_URL }}
-      ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
-      ADMOB_BANNER_AD_UNIT_ID: ${{ vars.ADMOB_BANNER_AD_UNIT_ID }}
-      ADMOB_INTERSTITIAL_AD_UNIT_ID: ${{ vars.ADMOB_INTERSTITIAL_AD_UNIT_ID }}
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -45,9 +42,6 @@ jobs:
         run: |
           test -n "$API_BASE_URL"
           case "$API_BASE_URL" in https://*) ;; *) echo "API_BASE_URL must use HTTPS"; exit 1 ;; esac
-          test -n "$ADMOB_APP_ID"
-          test -n "$ADMOB_BANNER_AD_UNIT_ID"
-          test -n "$ADMOB_INTERSTITIAL_AD_UNIT_ID"
           test -n "$ANDROID_KEYSTORE_BASE64"
           test -n "$ANDROID_KEY_ALIAS"
           test -n "$ANDROID_KEY_PASSWORD"
@@ -55,6 +49,25 @@ jobs:
           if [ ! -f android/gradlew ]; then
             flutter create --platforms=android --org com.nova9090 .
           fi
+          # Ads are intentionally disabled until real AdMob IDs are supplied.
+          # Patch only the temporary Actions checkout; the repository source remains unchanged.
+          python3 - <<'PY'
+          from pathlib import Path
+          script = Path("tool/configure_android.py")
+          source = script.read_text(encoding="utf-8")
+          start = source.rfind("if args.release:")
+          if start < 0:
+              raise SystemExit("Could not locate release configuration safely.")
+          replacement = """if args.release:
+              configure_android_sdk()
+              configure_release_signing()
+          else:
+              configure_manifest(TEST_ADMOB_APP_ID)
+              configure_android_sdk()
+              configure_debug_cleartext()
+          """
+          script.write_text(source[:start] + replacement, encoding="utf-8")
+          PY
           python3 tool/configure_android.py --release
 
       - name: Resolve Flutter dependencies
@@ -65,18 +78,14 @@ jobs:
           flutter build apk --release \
             --build-name="1.0.${GITHUB_RUN_NUMBER}" \
             --build-number="${GITHUB_RUN_NUMBER}" \
-            --dart-define=API_BASE_URL="${API_BASE_URL}" \
-            --dart-define=ADMOB_BANNER_AD_UNIT_ID="${ADMOB_BANNER_AD_UNIT_ID}" \
-            --dart-define=ADMOB_INTERSTITIAL_AD_UNIT_ID="${ADMOB_INTERSTITIAL_AD_UNIT_ID}"
+            --dart-define=API_BASE_URL="${API_BASE_URL}" 
 
       - name: Build Google Play release bundle
         run: |
           flutter build appbundle --release \
             --build-name="1.0.${GITHUB_RUN_NUMBER}" \
             --build-number="${GITHUB_RUN_NUMBER}" \
-            --dart-define=API_BASE_URL="${API_BASE_URL}" \
-            --dart-define=ADMOB_BANNER_AD_UNIT_ID="${ADMOB_BANNER_AD_UNIT_ID}" \
-            --dart-define=ADMOB_INTERSTITIAL_AD_UNIT_ID="${ADMOB_INTERSTITIAL_AD_UNIT_ID}"
+            --dart-define=API_BASE_URL="${API_BASE_URL}" 
 
       - name: Verify APK and AAB use the owner's private signing certificate
         shell: bash
