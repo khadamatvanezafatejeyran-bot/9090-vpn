@@ -127,7 +127,7 @@ def configure_release_signing():
     os.chmod(app_dir / "upload-keystore.jks", 0o600)
     (Path("android/key.properties")).write_text(
         "\n".join([
-            "storeFile=app/upload-keystore.jks",
+            "storeFile=upload-keystore.jks",
             f"keyAlias={alias}",
             f"keyPassword={key_password}",
             f"storePassword={store_password}",
