@@ -233,8 +233,10 @@ class _HomePageState extends State<HomePage> {
                     padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(26),
-                      gradient: const LinearGradient(
-                        colors: dark\n                            ? const [Color(0xFF172D43), Color(0xFF102238)]\n                            : [Theme.of(context).colorScheme.primaryContainer, Theme.of(context).colorScheme.surfaceContainerHighest],
+                      gradient: LinearGradient(
+                        colors: dark
+                            ? const [Color(0xFF172D43), Color(0xFF102238)]
+                            : [Theme.of(context).colorScheme.primaryContainer, Theme.of(context).colorScheme.surfaceContainerHighest],
                       ),
                       border: Border.all(color: accent.withValues(alpha: .28)),
                     ),
