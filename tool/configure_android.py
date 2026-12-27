@@ -128,7 +128,7 @@ def configure_release_signing():
     os.chmod(keystore_path, 0o600)
     properties_path = Path("android/key.properties")
     properties_path.write_text(
-        "\\n".join([
+        "\n".join([
             "storeFile=upload-keystore.jks",
             f"keyAlias={alias}",
             f"keyPassword={key_password}",
@@ -146,15 +146,15 @@ def configure_release_signing():
 
     if 'val keystoreProperties = java.util.Properties()' not in text:
         text = (
-            'val keystoreProperties = java.util.Properties()\\n'
-            'val keystorePropertiesFile = rootProject.file("key.properties")\\n'
-            'keystoreProperties.load(keystorePropertiesFile.inputStream())\\n\\n'
+            'val keystoreProperties = java.util.Properties()\n'
+            'val keystorePropertiesFile = rootProject.file("key.properties")\n'
+            'keystoreProperties.load(keystorePropertiesFile.inputStream())\n\n'
             + text
         )
 
     if 'create("release") {' not in text:
         marker = "    buildTypes {"
-        signing = \"\"\"    signingConfigs {
+        signing = """    signingConfigs {
         create("release") {
             keyAlias = keystoreProperties["keyAlias"] as String
             keyPassword = keystoreProperties["keyPassword"] as String
@@ -163,13 +163,13 @@ def configure_release_signing():
         }
     }
 
-\"\"\"
+"""
         if marker not in text:
             sys.exit("Could not locate Android buildTypes for release signing.")
         text = text.replace(marker, signing + marker, 1)
 
     release_pattern = re.compile(
-        r'(buildTypes\\s*\\{\\s*release\\s*\\{)(.*?)(\\n\\s{8}\\})',
+        r'(buildTypes\s*\{\s*release\s*\{)(.*?)(\n\s{8}\})',
         re.DOTALL,
     )
     match = release_pattern.search(text)
@@ -181,7 +181,7 @@ def configure_release_signing():
     if debug_assignment in release_body:
         release_body = release_body.replace(debug_assignment, release_assignment, 1)
     elif release_assignment not in release_body:
-        release_body = "\\n            " + release_assignment + release_body
+        release_body = "\n            " + release_assignment + release_body
     text = text[:match.start()] + match.group(1) + release_body + match.group(3) + text[match.end():]
     gradle.write_text(text, encoding="utf-8")
 
