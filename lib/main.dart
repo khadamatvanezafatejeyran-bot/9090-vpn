@@ -10,8 +10,9 @@ import 'services/vpn_service.dart';
 import 'pages/settings_page.dart';
 import 'services/app_theme_controller.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppThemeController.instance.load();
   runApp(const NovaVpnApp());
   unawaited(AdsService.instance.initialize());
 }
@@ -23,7 +24,6 @@ class NovaVpnApp extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: AppThemeController.instance,
         builder: (context, _) {
-          final dark = AppThemeController.instance.isDark;
           return MaterialApp(
             title: '9090 VPN',
             debugShowCheckedModeBanner: false,
