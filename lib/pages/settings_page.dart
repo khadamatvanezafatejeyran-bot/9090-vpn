@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/app_theme_controller.dart';
+import '../services/installed_apps_service.dart';
 import 'speed_test_page.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -8,44 +11,45 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
+    final color = Theme.of(context).colorScheme.primary;
+
     return Scaffold(
       appBar: AppBar(title: const Text('تنظیمات'), centerTitle: true),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+        padding: const EdgeInsets.all(16),
         children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: LinearGradient(
-                colors: Theme.of(context).brightness == Brightness.dark
-                    ? const [Color(0xFF172D43), Color(0xFF102238)]
-                    : [Theme.of(context).colorScheme.primaryContainer, Theme.of(context).colorScheme.surfaceContainerHighest],
-              ),
-              border: Border.all(color: accent.withValues(alpha: .25)),
+          _Section(title: 'حساب کاربری', children: [
+            _InfoTile(
+              icon: Icons.workspace_premium_outlined,
+              title: 'اشتراک',
+              subtitle: 'وضعیت فعلی: رایگان',
+              onTap: () => _showInfo(context, 'اشتراک',
+                  'در این نسخه خرید یا اشتراک پولی فعال نیست.'),
             ),
-            child: Row(children: [
-              Icon(Icons.tune_rounded, size: 34, color: accent),
-              const SizedBox(width: 14),
-              const Expanded(child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('تنظیمات 9090 VPN', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-                  SizedBox(height: 4),
-                  Text('مدیریت و شخصی‌سازی برنامه'),
-                ],
-              )),
-            ]),
-          ),
-          const SizedBox(height: 20),
+            const _LanguageTile(),
+          ]),
+          const SizedBox(height: 14),
           _Section(title: 'اتصال و عملکرد', children: [
             ListTile(
-              leading: Icon(Icons.speed_rounded, color: accent),
+              leading: Icon(Icons.speed_rounded, color: color),
               title: const Text('تست سرعت'),
-              subtitle: const Text('اندازه‌گیری تأخیر و سرعت دانلود اینترنت'),
+              subtitle: const Text('اندازه‌گیری تأخیر و سرعت اینترنت'),
               trailing: const Icon(Icons.chevron_left_rounded),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SpeedTestPage())),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const SpeedTestPage(),
+                ),
+              ),
+            ),
+            _InfoTile(
+              icon: Icons.apps_rounded,
+              title: 'تونل‌کردن برنامه‌ها',
+              subtitle: 'انتخاب برنامه‌هایی که از VPN استفاده می‌کنند',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AppSelectionPage(),
+                ),
+              ),
             ),
           ]),
           const SizedBox(height: 14),
@@ -53,9 +57,13 @@ class SettingsPage extends StatelessWidget {
             AnimatedBuilder(
               animation: AppThemeController.instance,
               builder: (context, _) => SwitchListTile(
-                secondary: Icon(Icons.palette_outlined, color: accent),
+                secondary: Icon(Icons.palette_outlined, color: color),
                 title: const Text('تم تاریک'),
-                subtitle: Text(AppThemeController.instance.isDark ? 'حالت تاریک فعال است' : 'حالت روشن فعال است'),
+                subtitle: Text(
+                  AppThemeController.instance.isDark
+                      ? 'حالت تاریک فعال است'
+                      : 'حالت روشن فعال است',
+                ),
                 value: AppThemeController.instance.isDark,
                 onChanged: AppThemeController.instance.setDark,
               ),
@@ -64,119 +72,338 @@ class SettingsPage extends StatelessWidget {
           const SizedBox(height: 14),
           _Section(title: 'راهنما و اطلاعات', children: [
             _InfoTile(
-              icon: Icons.quiz_outlined,
-              title: 'سوالات متداول',
-              subtitle: 'پاسخ پرسش‌های رایج درباره برنامه',
-              onTap: () => _openInfo(context, 'سوالات متداول', const [
-                ('چگونه متصل شوم؟', 'از صفحه اصلی یک سرور فعال انتخاب کنید و دکمه اتصال را بزنید. برای اتصال، مجوز VPN اندروید را تأیید کنید.'),
-                ('چرا فهرست سرورها خالی است؟', 'سرورها از پنل مدیریت دریافت می‌شوند. اگر فهرست خالی است، مدیر باید سرور فعال و معتبر در پنل ثبت کند.'),
-                ('آیا نمایش وضعیت اتصال به معنی عبور قطعی ترافیک است؟', 'خیر. فعال شدن موتور VPN به‌تنهایی اثبات‌کننده عبور ترافیک یا برقراری Handshake موفق با سرور نیست.'),
-                ('چرا اتصال قطع می‌شود؟', 'قطع اینترنت، از دسترس خارج شدن سرور، تغییر شبکه یا توقف VPN توسط سیستم‌عامل می‌تواند باعث قطع اتصال شود.'),
-                ('اطلاعات کانفیگ کجا ذخیره می‌شود؟', 'برنامه کانفیگ سرور را هنگام اتصال از API دریافت می‌کند و طبق پیاده‌سازی فعلی آن را در حافظه دائمی برنامه ذخیره نمی‌کند.'),
-              ]),
+              icon: Icons.mail_outline_rounded,
+              title: 'تماس با ما',
+              subtitle: '9090vpnproxy@gmail.com',
+              onTap: () => _showContact(context),
             ),
             _InfoTile(
               icon: Icons.privacy_tip_outlined,
               title: 'سیاست حریم خصوصی',
               subtitle: 'اطلاعات و نحوه استفاده برنامه',
-              onTap: () => _openInfo(context, 'سیاست حریم خصوصی', const [
-                ('اطلاعات اتصال', 'برنامه برای نمایش سرورها و دریافت کانفیگ انتخاب‌شده با API سرویس 9090 VPN ارتباط برقرار می‌کند.'),
-                ('کانفیگ VPN', 'کانفیگ هنگام درخواست اتصال دریافت می‌شود و در پیاده‌سازی فعلی به‌صورت دائمی در حافظه برنامه نگهداری نمی‌شود.'),
-                ('تبلیغات', 'برنامه از Google Mobile Ads برای نمایش تبلیغات استفاده می‌کند. Google ممکن است طبق سیاست‌ها و تنظیمات خودش داده‌های مربوط به تبلیغات را پردازش کند.'),
-                ('ذخیره تنظیمات', 'انتخاب تم روشن یا تاریک فقط روی دستگاه و در فضای تنظیمات برنامه ذخیره می‌شود.'),
-                ('امنیت', 'هیچ سرویس اینترنتی را نمی‌توان کاملاً بدون خطر دانست. از نصب نسخه‌های غیررسمی و اشتراک‌گذاری اطلاعات محرمانه خودداری کنید.'),
-                ('به‌روزرسانی', 'این متن بر اساس قابلیت‌های فعلی برنامه نوشته شده و در صورت تغییر شیوه پردازش داده‌ها باید به‌روزرسانی شود.'),
-              ]),
+              onTap: () => _showInfo(
+                context,
+                'سیاست حریم خصوصی',
+                'برنامه برای دریافت فهرست سرورها و کانفیگ انتخاب‌شده با API '
+                    'ارتباط برقرار می‌کند. تنظیمات تم، زبان و انتخاب برنامه‌ها '
+                    'روی دستگاه ذخیره می‌شوند. تبلیغات از Google Mobile Ads '
+                    'استفاده می‌کند.',
+              ),
             ),
             _InfoTile(
               icon: Icons.info_outline_rounded,
               title: 'درباره ما',
               subtitle: 'درباره برنامه 9090 VPN',
-              onTap: () => _openInfo(context, 'درباره ما', const [
-                ('9090 VPN', 'یک برنامه VPN برای اندروید است که در نسخه فعلی از موتورهای Xray و WireGuard پشتیبانی می‌کند.'),
-                ('مدیریت سرورها', 'فهرست سرورها و پروفایل‌های اتصال از سرویس API برنامه دریافت می‌شوند.'),
-                ('وضعیت اتصال', 'وضعیت نمایش‌داده‌شده، وضعیت گزارش‌شده توسط موتور VPN است و به‌تنهایی تضمین‌کننده کیفیت یا عبور ترافیک نیست.'),
-              ]),
+              onTap: () => _showInfo(
+                context,
+                'درباره ما',
+                '9090 VPN یک برنامهٔ اندرویدی VPN با پشتیبانی از موتورهای '
+                    'Xray و WireGuard است. تنظیم تونل برنامه‌ها فعلاً فقط '
+                    'برای اتصال‌های Xray اعمال می‌شود.',
+              ),
             ),
+            const _VersionTile(),
           ]),
         ],
       ),
     );
   }
 
-  static void _openInfo(BuildContext context, String title, List<(String, String)> entries) {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => _InformationPage(title: title, entries: entries),
-    ));
+  static Future<void> _showInfo(
+    BuildContext context,
+    String title,
+    String message,
+  ) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('بستن'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Future<void> _showContact(BuildContext context) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('تماس با ما'),
+        content: const SelectableText('9090vpnproxy@gmail.com'),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              await Clipboard.setData(
+                const ClipboardData(text: '9090vpnproxy@gmail.com'),
+              );
+              if (context.mounted) Navigator.of(context).pop();
+            },
+            child: const Text('کپی ایمیل'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('بستن'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LanguageTile extends StatefulWidget {
+  const _LanguageTile();
+
+  @override
+  State<_LanguageTile> createState() => _LanguageTileState();
+}
+
+class _LanguageTileState extends State<_LanguageTile> {
+  static const _languages = <(String, String)>[
+    ('fa', 'فارسی'), ('en', 'English'), ('zh', '中文'), ('hi', 'हिन्दी'),
+    ('es', 'Español'), ('ar', 'العربية'), ('fr', 'Français'), ('bn', 'বাংলা'),
+    ('pt', 'Português'), ('ru', 'Русский'), ('ur', 'اردو'),
+    ('id', 'Bahasa Indonesia'), ('de', 'Deutsch'), ('ja', '日本語'),
+    ('sw', 'Kiswahili'), ('mr', 'मराठी'), ('te', 'తెలుగు'),
+    ('tr', 'Türkçe'), ('ko', '한국어'), ('ta', 'தமிழ்'),
+    ('vi', 'Tiếng Việt'), ('it', 'Italiano'), ('th', 'ไทย'),
+    ('jv', 'Basa Jawa'), ('gu', 'ગુજરાતી'), ('kn', 'ಕನ್ನಡ'),
+    ('pa', 'ਪੰਜਾਬੀ'), ('pl', 'Polski'), ('uk', 'Українська'),
+    ('nl', 'Nederlands'), ('ro', 'Română'), ('hu', 'Magyar'),
+    ('cs', 'Čeština'), ('el', 'Ελληνικά'), ('he', 'עברית'),
+    ('ms', 'Bahasa Melayu'), ('fil', 'Filipino'),
+  ];
+
+  String _selected = 'fa';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _selected = prefs.getString('app_language') ?? 'fa');
+  }
+
+  Future<void> _choose() async {
+    final language = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          children: [
+            for (final item in _languages)
+              ListTile(
+                title: Text(item.$2),
+                trailing:
+                    _selected == item.$1 ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.of(context).pop(item.$1),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    if (language == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('app_language', language);
+    if (mounted) setState(() => _selected = language);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final language = _languages.firstWhere(
+      (item) => item.$1 == _selected,
+      orElse: () => _languages.first,
+    );
+
+    return ListTile(
+      leading: Icon(
+        Icons.language_rounded,
+        color: Theme.of(context).colorScheme.primary,
+      ),
+      title: const Text('زبان'),
+      subtitle: Text(language.$2),
+      trailing: const Icon(Icons.chevron_left_rounded),
+      onTap: _choose,
+    );
+  }
+}
+
+class _VersionTile extends StatefulWidget {
+  const _VersionTile();
+
+  @override
+  State<_VersionTile> createState() => _VersionTileState();
+}
+
+class _VersionTileState extends State<_VersionTile> {
+  late final Future<String> _version =
+      InstalledAppsService.instance.getAppVersion();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<String>(
+      future: _version,
+      builder: (context, snapshot) => ListTile(
+        leading: const Icon(Icons.info_outline),
+        title: const Text('نسخه'),
+        subtitle: Text(snapshot.data ?? (snapshot.hasError ? 'نامشخص' : '...')),
+      ),
+    );
+  }
+}
+
+class AppSelectionPage extends StatefulWidget {
+  const AppSelectionPage({super.key});
+
+  @override
+  State<AppSelectionPage> createState() => _AppSelectionPageState();
+}
+
+class _AppSelectionPageState extends State<AppSelectionPage> {
+  List<InstalledApp> _apps = const [];
+  Set<String> _selected = {};
+  bool _loading = true;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final apps = await InstalledAppsService.instance.getLaunchableApps();
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted) return;
+
+      setState(() {
+        _apps = apps;
+        _selected = prefs.getStringList('vpn_app_selection')?.toSet() ?? {};
+        _loading = false;
+      });
+    } catch (error) {
+      if (mounted) setState(() {
+        _error = error;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _toggle(InstalledApp app, bool selected) async {
+    final updated = {..._selected};
+    if (selected) {
+      updated.add(app.packageName);
+    } else {
+      updated.remove(app.packageName);
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('vpn_app_selection', updated.toList());
+    if (mounted) setState(() => _selected = updated);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('تونل‌کردن برنامه‌ها'), centerTitle: true),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+              ? Center(child: Text('بارگذاری برنامه‌ها انجام نشد: $_error'))
+              : ListView(
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text(
+                        'برنامه‌های انتخاب‌شده از VPN استفاده می‌کنند. '
+                        'اگر برنامه‌ای انتخاب نشود، VPN برای همه فعال است. '
+                        'این انتخاب برای Xray اعمال می‌شود؛ WireGuard فعلاً '
+                        'از انتخاب برنامه پشتیبانی نمی‌کند. پس از تغییر، '
+                        'اتصال VPN را دوباره برقرار کنید.',
+                      ),
+                    ),
+                    for (final app in _apps)
+                      CheckboxListTile(
+                        title: Text(app.label),
+                        subtitle: Text(app.packageName),
+                        value: _selected.contains(app.packageName),
+                        onChanged: (value) => _toggle(app, value ?? false),
+                      ),
+                  ],
+                ),
+    );
   }
 }
 
 class _Section extends StatelessWidget {
   const _Section({required this.title, required this.children});
+
   final String title;
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
-        child: Text(title, style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold, fontSize: 15)),
-      ),
-      Card(
-        clipBehavior: Clip.antiAlias,
-        child: Column(children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, indent: 54),
-            children[i],
-          ],
-        ]),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+          child: Text(
+            title,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+            ),
+          ),
+        ),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) const Divider(height: 1, indent: 54),
+                children[i],
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _InfoTile extends StatelessWidget {
-  const _InfoTile({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  const _InfoTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-    title: Text(title),
-    subtitle: Text(subtitle),
-    trailing: const Icon(Icons.chevron_left_rounded),
-    onTap: onTap,
-  );
-}
-
-class _InformationPage extends StatelessWidget {
-  const _InformationPage({required this.title, required this.entries});
-  final String title;
-  final List<(String, String)> entries;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title), centerTitle: true),
-    body: ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        for (final entry in entries) Padding(
-          padding: const EdgeInsets.only(bottom: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(entry.$1, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 7),
-              Text(entry.$2, style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.6)),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.chevron_left_rounded),
+      onTap: onTap,
+    );
+  }
 }
