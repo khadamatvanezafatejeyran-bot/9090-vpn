@@ -8,6 +8,7 @@ import 'services/ads_service.dart';
 import 'services/api_service.dart';
 import 'services/vpn_service.dart';
 import 'pages/settings_page.dart';
+import 'services/app_theme_controller.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,20 +20,35 @@ class NovaVpnApp extends StatelessWidget {
   const NovaVpnApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: '9090 VPN',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          brightness: Brightness.dark,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF35D0BA),
-            brightness: Brightness.dark,
-            surface: const Color(0xFF101A2B),
-          ),
-          scaffoldBackgroundColor: const Color(0xFF091321),
-          useMaterial3: true,
-        ),
-        home: const HomePage(),
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: AppThemeController.instance,
+        builder: (context, _) {
+          final dark = AppThemeController.instance.isDark;
+          return MaterialApp(
+            title: '9090 VPN',
+            debugShowCheckedModeBanner: false,
+            themeMode: AppThemeController.instance.mode,
+            theme: ThemeData(
+              brightness: Brightness.light,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xFF159C8C),
+                brightness: Brightness.light,
+              ),
+              useMaterial3: true,
+            ),
+            darkTheme: ThemeData(
+              brightness: Brightness.dark,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xFF35D0BA),
+                brightness: Brightness.dark,
+                surface: const Color(0xFF101A2B),
+              ),
+              scaffoldBackgroundColor: const Color(0xFF091321),
+              useMaterial3: true,
+            ),
+            home: const HomePage(),
+          );
+        },
       );
 }
 
