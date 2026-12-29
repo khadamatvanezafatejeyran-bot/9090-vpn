@@ -1,8 +1,7 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-
-import '../localization/app_strings.dart';
 
 class ConnectionProgressPage extends StatefulWidget {
   const ConnectionProgressPage({super.key});
@@ -14,20 +13,39 @@ class ConnectionProgressPage extends StatefulWidget {
 
 class _ConnectionProgressPageState extends State<ConnectionProgressPage>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _rotation;
+  late final AnimationController _motion;
+  Timer? _statusTimer;
+  int _statusIndex = 0;
+
+  static const List<String> _statuses = [
+    'در حال بررسی سرور انتخاب‌شده',
+    'در حال دریافت تنظیمات اتصال',
+    'در حال آماده‌سازی تونل امن',
+    'در حال مذاکره برای رمزگذاری ارتباط',
+    'در حال برقراری مسیر ارتباطی',
+    'در حال بررسی پایداری ارتباط',
+    'در حال تکمیل اتصال امن',
+  ];
 
   @override
   void initState() {
     super.initState();
-    _rotation = AnimationController(
+    // A continuous phase animation: the last frame meets the first exactly.
+    _motion = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 18),
+      duration: const Duration(seconds: 16),
     )..repeat();
+    _statusTimer = Timer.periodic(const Duration(milliseconds: 2300), (_) {
+      if (mounted) {
+        setState(() => _statusIndex = (_statusIndex + 1) % _statuses.length);
+      }
+    });
   }
 
   @override
   void dispose() {
-    _rotation.dispose();
+    _statusTimer?.cancel();
+    _motion.dispose();
     super.dispose();
   }
 
@@ -36,76 +54,93 @@ class _ConnectionProgressPageState extends State<ConnectionProgressPage>
     return PopScope<void>(
       canPop: false,
       child: Scaffold(
-        backgroundColor: const Color(0xFF06130F),
+        backgroundColor: const Color(0xFF020713),
         body: DecoratedBox(
           decoration: const BoxDecoration(
             gradient: RadialGradient(
-              center: Alignment(0, -0.12),
-              radius: 1.08,
+              center: Alignment(0, -0.28),
+              radius: 1.15,
               colors: [
-                Color(0xFF153D2E),
-                Color(0xFF0A241A),
-                Color(0xFF06130F),
+                Color(0xFF102B50),
+                Color(0xFF07162C),
+                Color(0xFF020713),
               ],
             ),
           ),
           child: SafeArea(
-            child: Column(
-              children: [
-                const SizedBox(height: 34),
-                const Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '9090',
-                        style: TextStyle(color: Color(0xFFE8BE74)),
-                      ),
-                      TextSpan(
-                        text: ' VPN',
-                        style: TextStyle(color: Color(0xFFF2F1E7)),
-                      ),
-                    ],
-                  ),
-                  textDirection: TextDirection.ltr,
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 2,
-                  ),
-                ),
-                const Spacer(flex: 2),
-                SizedBox(
-                  width: 320,
-                  height: 320,
-                  child: _AnimatedGlobe(rotation: _rotation),
-                ),
-                const SizedBox(height: 34),
-                ValueListenableBuilder<String>(
-                  valueListenable: AppStrings.languageNotifier,
-                  builder: (context, languageCode, _) => Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      AppStrings.of(languageCode).connecting,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Color(0xFFE8BE74),
-                        fontSize: 21,
-                        fontWeight: FontWeight.w600,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final globeSize =
+                    math.min(constraints.maxWidth * 0.94, constraints.maxHeight * 0.49)
+                        .clamp(230.0, 390.0);
+                return Column(
+                  children: [
+                    const SizedBox(height: 22),
+                    const _GlassBrand(),
+                    const Spacer(flex: 1),
+                    SizedBox(
+                      width: globeSize,
+                      height: globeSize,
+                      child: AnimatedBuilder(
+                        animation: _motion,
+                        builder: (context, _) => CustomPaint(
+                          painter: _PixelOrbitPainter(phase: _motion.value),
+                          size: Size.infinite,
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 22),
-                const SizedBox(
-                  width: 138,
-                  child: LinearProgressIndicator(
-                    minHeight: 3,
-                    color: Color(0xFFE8BE74),
-                    backgroundColor: Color(0xFF294035),
-                  ),
-                ),
-                const Spacer(flex: 3),
-              ],
+                    const SizedBox(height: 14),
+                    const Text(
+                      'در حال اتصال امن',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Color(0xFFEAF7FF),
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        shadows: [
+                          Shadow(color: Color(0xFF168DFF), blurRadius: 18),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 350),
+                      child: Text(
+                        _statuses[_statusIndex],
+                        key: ValueKey<int>(_statusIndex),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Color(0xFF9FC7E8),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    _ProgressDots(phase: _motion),
+                    const Spacer(flex: 2),
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 24),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.shield_outlined,
+                              color: Color(0xFF4BB8FF), size: 19),
+                          SizedBox(width: 8),
+                          Text(
+                            'ارتباط امن',
+                            style: TextStyle(
+                              color: Color(0xFF77BDEB),
+                              fontSize: 13,
+                              letterSpacing: 1.1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -114,259 +149,253 @@ class _ConnectionProgressPageState extends State<ConnectionProgressPage>
   }
 }
 
-class _AnimatedGlobe extends StatelessWidget {
-  const _AnimatedGlobe({required this.rotation});
+class _GlassBrand extends StatelessWidget {
+  const _GlassBrand();
 
-  final Animation<double> rotation;
+  @override
+  Widget build(BuildContext context) {
+    const glass = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Color(0xFFFFFFFF),
+        Color(0xFF9FE5FF),
+        Color(0xFF39A9F5),
+        Color(0xFFE8FAFF),
+      ],
+      stops: [0, 0.32, 0.68, 1],
+    );
+    return Column(
+      children: [
+        ShaderMask(
+          shaderCallback: (bounds) => glass.createShader(bounds),
+          child: const Text(
+            '9090',
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 54,
+              height: 0.98,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 2.2,
+              shadows: [
+                Shadow(color: Color(0xFF138BFF), blurRadius: 22),
+              ],
+            ),
+          ),
+        ),
+        ShaderMask(
+          shaderCallback: (bounds) => glass.createShader(bounds),
+          child: const Text(
+            'VPN',
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 8,
+              shadows: [
+                Shadow(color: Color(0xFF138BFF), blurRadius: 15),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProgressDots extends StatelessWidget {
+  const _ProgressDots({required this.phase});
+
+  final Animation<double> phase;
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: rotation,
-        builder: (context, _) => CustomPaint(
-          painter: _GlobePainter(turn: rotation.value),
-          size: Size.infinite,
-        ),
+        animation: phase,
+        builder: (context, _) {
+          final active = (phase.value * 5).floor() % 5;
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(5, (index) {
+              final lit = index == active || index == (active + 1) % 5;
+              return Container(
+                width: 7,
+                height: 7,
+                margin: const EdgeInsets.symmetric(horizontal: 5),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: lit
+                      ? const Color(0xFF6BD2FF)
+                      : const Color(0xFF24415F),
+                  boxShadow: lit
+                      ? const [
+                          BoxShadow(
+                            color: Color(0x9950BFFF),
+                            blurRadius: 9,
+                            spreadRadius: 1,
+                          ),
+                        ]
+                      : null,
+                ),
+              );
+            }),
+          );
+        },
       );
 }
 
-class _GlobePainter extends CustomPainter {
-  const _GlobePainter({required this.turn});
+class _PixelOrbitPainter extends CustomPainter {
+  const _PixelOrbitPainter({required this.phase});
 
-  final double turn;
-
-  static const List<List<Offset>> _continents = [
-    // North America
-    [
-      Offset(-168, 70), Offset(-145, 72), Offset(-128, 60),
-      Offset(-112, 56), Offset(-101, 48), Offset(-83, 48),
-      Offset(-78, 32), Offset(-96, 18), Offset(-111, 25),
-      Offset(-118, 33), Offset(-132, 52), Offset(-155, 58),
-    ],
-    // South America
-    [
-      Offset(-81, 12), Offset(-60, 8),
-      Offset(-48, -5), Offset(-38, -18), Offset(-50, -35),
-      Offset(-57, -55), Offset(-70, -48), Offset(-76, -20),
-    ],
-    // Europe and Asia
-    [
-      Offset(-10, 36), Offset(5, 48), Offset(22, 56),
-      Offset(40, 54), Offset(58, 62), Offset(82, 58),
-      Offset(105, 52), Offset(128, 48), Offset(145, 58),
-      Offset(160, 52), Offset(150, 38), Offset(132, 30),
-      Offset(115, 20), Offset(100, 8), Offset(78, 8),
-      Offset(60, 22), Offset(42, 30), Offset(28, 36),
-      Offset(15, 34),
-    ],
-    // Africa
-    [
-      Offset(-17, 35), Offset(10, 37), Offset(32, 25),
-      Offset(42, 8), Offset(34, -12), Offset(22, -35),
-      Offset(8, -34), Offset(-4, -20), Offset(-15, 4),
-    ],
-    // Australia
-    [
-      Offset(112, -11), Offset(132, -10), Offset(153, -25),
-      Offset(145, -40), Offset(124, -43), Offset(114, -30),
-    ],
-  ];
+  final double phase;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) * 0.355;
-    final sphere = Rect.fromCircle(center: center, radius: radius);
-    final angle = turn * math.pi * 2;
+    final radius = math.min(size.width, size.height) * 0.335;
+    final rect = Rect.fromCircle(center: center, radius: radius);
 
-    // Soft atmospheric halo and a tilted orbital ring.
     canvas.drawCircle(
       center,
       radius * 1.12,
       Paint()
-        ..color = const Color(0x443FBE91)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 24),
+        ..color = const Color(0x4430AFFF)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 30),
     );
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(-0.48);
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset.zero,
-        width: radius * 2.85,
-        height: radius * 1.02,
-      ),
+
+    // Two elliptical light trails orbit an invisible spherical core.
+    _drawOrbit(canvas, center, radius, -0.52, phase * math.pi * 2,
+        const Color(0xFF35BFFF), 1.0);
+    _drawOrbit(canvas, center, radius, 0.58, -phase * math.pi * 2,
+        const Color(0xFFFFA64A), 0.72);
+
+    // Pixel particles are projected on a sphere and rotate continuously.
+    final angle = phase * math.pi * 2;
+    for (var latitude = -72; latitude <= 72; latitude += 8) {
+      final lat = latitude * math.pi / 180;
+      for (var longitude = -180; longitude < 180; longitude += 8) {
+        final lon = longitude * math.pi / 180 + angle;
+        final cosLat = math.cos(lat);
+        final x = cosLat * math.sin(lon);
+        final y = -math.sin(lat);
+        final z = cosLat * math.cos(lon);
+        if (z <= 0.025) continue;
+
+        final perspective = 0.72 + z * 0.28;
+        final point = Offset(
+          center.dx + x * radius,
+          center.dy + y * radius,
+        );
+        final pulse = (math.sin(lon * 2.1 + lat * 3.0) + 1) / 2;
+        final dotSize = (1.0 + pulse * 1.7) * perspective;
+        final color = pulse > 0.76
+            ? const Color(0xFFB4EFFF)
+            : const Color(0xFF168EFF);
+        canvas.drawRect(
+          Rect.fromCenter(
+            center: point,
+            width: dotSize * 1.25,
+            height: dotSize * 1.25,
+          ),
+          Paint()..color = color.withValues(alpha: 0.42 + z * 0.5),
+        );
+      }
+    }
+
+    // A fine atmospheric rim gives the particle sphere a glass-like edge.
+    canvas.drawCircle(
+      center,
+      radius,
       Paint()
-        ..color = const Color(0x88E8BE74)
+        ..color = const Color(0x6659BFFF)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.15,
+        ..strokeWidth = 1.2,
     );
-    canvas.restore();
-
-    // The globe is projected from a rotating 3D sphere, not a flat map.
     canvas.drawCircle(
       center,
-      radius,
+      radius * 0.98,
       Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(-0.38, -0.45),
-          radius: 1.18,
-          colors: [
-            Color(0xFF83B98A),
-            Color(0xFF347A5A),
-            Color(0xFF0A3025),
-          ],
-          stops: [0, 0.52, 1],
-        ).createShader(sphere),
-    );
-
-    canvas.save();
-    canvas.clipPath(Path()..addOval(sphere));
-    _drawContinents(canvas, center, radius, angle);
-    _drawGraticule(canvas, center, radius, angle);
-
-    // Directional light and terminator shading create spherical depth.
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(-0.42, -0.5),
-          radius: 1.22,
-          colors: [
-            Color(0x00FFFFFF),
-            Color(0x18010A07),
-            Color(0xB8000D09),
-          ],
-          stops: [0, 0.55, 1],
-        ).createShader(sphere),
-    );
-    canvas.restore();
-
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..color = const Color(0x99B8D9A0)
+        ..color = const Color(0x223AAEFF)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.1,
-    );
-
-    final orbitAngle = -0.48;
-    final orbitX = radius * 1.425 * math.cos(angle);
-    final orbitY = radius * 0.51 * math.sin(angle);
-    final dot = Offset(
-      center.dx +
-          orbitX * math.cos(orbitAngle) -
-          orbitY * math.sin(orbitAngle),
-      center.dy +
-          orbitX * math.sin(orbitAngle) +
-          orbitY * math.cos(orbitAngle),
-    );
-    canvas.drawCircle(dot, 4.5, Paint()..color = const Color(0xFFF4D28E));
-    canvas.drawCircle(
-      dot,
-      10,
-      Paint()
-        ..color = const Color(0x66F4D28E)
+        ..strokeWidth = 5
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
     );
+
+    // Small orbiting comet heads reinforce the continuous motion.
+    _drawComet(canvas, center, radius, phase, -0.52,
+        const Color(0xFF65D7FF));
+    _drawComet(canvas, center, radius, 1 - phase, 0.58,
+        const Color(0xFFFFB45C));
+
+    // Keep the sphere geometry anchored to its intended visual bounds.
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, rect.width * 0, rect.height * 0),
+      Paint(),
+    );
   }
 
-  Offset? _project(Offset coordinate, Offset center, double radius, double angle) {
-    final longitude = coordinate.dx * math.pi / 180 + angle;
-    final latitude = coordinate.dy * math.pi / 180;
-    final cosLatitude = math.cos(latitude);
-    final x = cosLatitude * math.sin(longitude);
-    final y = -math.sin(latitude);
-    final z = cosLatitude * math.cos(longitude);
-    if (z < -0.015) return null;
-    return Offset(center.dx + x * radius, center.dy + y * radius);
+  void _drawOrbit(Canvas canvas, Offset center, double radius, double tilt,
+      double rotation, Color color, double opacity) {
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(tilt);
+    final orbit = Rect.fromCenter(
+      center: Offset.zero,
+      width: radius * 2.72,
+      height: radius * 0.92,
+    );
+    final path = Path()..addOval(orbit);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color.withValues(alpha: 0.56 * opacity)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+    );
+    canvas.drawArc(
+      orbit,
+      rotation - 0.75,
+      1.05,
+      false,
+      Paint()
+        ..color = color.withValues(alpha: 0.95 * opacity)
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 2.7
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+    canvas.restore();
   }
 
-  void _drawContinents(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    double angle,
-  ) {
-    final land = Paint()
-      ..color = const Color(0xFFBBD49A)
-      ..style = PaintingStyle.fill;
-    for (final continent in _continents) {
-      final visible = continent
-          .map((point) => _project(point, center, radius, angle))
-          .whereType<Offset>()
-          .toList();
-      if (visible.length < 3) continue;
-      final path = Path()..moveTo(visible.first.dx, visible.first.dy);
-      for (final point in visible.skip(1)) {
-        path.lineTo(point.dx, point.dy);
-      }
-      canvas.drawPath(path..close(), land);
-    }
-  }
-
-  void _drawGraticule(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    double angle,
-  ) {
-    final paint = Paint()
-      ..color = const Color(0x55E6F3DC)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8;
-
-    for (var latitude = -60; latitude <= 60; latitude += 30) {
-      final path = Path();
-      var started = false;
-      for (var longitude = -180; longitude <= 180; longitude += 4) {
-        final point = _project(
-          Offset(longitude.toDouble(), latitude.toDouble()),
-          center,
-          radius,
-          angle,
-        );
-        if (point == null) {
-          started = false;
-          continue;
-        }
-        if (!started) {
-          path.moveTo(point.dx, point.dy);
-          started = true;
-        } else {
-          path.lineTo(point.dx, point.dy);
-        }
-      }
-      canvas.drawPath(path, paint);
-    }
-
-    for (var longitude = -150; longitude <= 180; longitude += 30) {
-      final path = Path();
-      var started = false;
-      for (var latitude = -88; latitude <= 88; latitude += 3) {
-        final point = _project(
-          Offset(longitude.toDouble(), latitude.toDouble()),
-          center,
-          radius,
-          angle,
-        );
-        if (point == null) {
-          started = false;
-          continue;
-        }
-        if (!started) {
-          path.moveTo(point.dx, point.dy);
-          started = true;
-        } else {
-          path.lineTo(point.dx, point.dy);
-        }
-      }
-      canvas.drawPath(path, paint);
-    }
+  void _drawComet(Canvas canvas, Offset center, double radius, double phase,
+      double tilt, Color color) {
+    final angle = phase * math.pi * 2;
+    final x = radius * 1.36 * math.cos(angle);
+    final y = radius * 0.46 * math.sin(angle);
+    final rotated = Offset(
+      x * math.cos(tilt) - y * math.sin(tilt),
+      x * math.sin(tilt) + y * math.cos(tilt),
+    );
+    final point = center + rotated;
+    canvas.drawCircle(
+      point,
+      4,
+      Paint()
+        ..color = color
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1),
+    );
+    canvas.drawCircle(
+      point,
+      12,
+      Paint()
+        ..color = color.withValues(alpha: 0.5)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+    );
   }
 
   @override
-  bool shouldRepaint(covariant _GlobePainter oldDelegate) =>
-      oldDelegate.turn != turn;
+  bool shouldRepaint(covariant _PixelOrbitPainter oldDelegate) =>
+      oldDelegate.phase != phase;
 }
