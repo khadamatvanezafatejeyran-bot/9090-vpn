@@ -25,13 +25,26 @@
     </section>
     <section id="dashboard" class="hidden">
       <div class="section-title"><h2>سرورها</h2><button id="logout" class="secondary">خروج</button></div>
+      <section class="panel country-panel">
+        <div class="section-title"><h3>مدیریت کشورها</h3><button type="button" id="refresh-countries" class="secondary">بروزرسانی</button></div>
+        <form id="country-form">
+          <div class="grid">
+            <label>کد دوحرفی کشور<input name="countryCode" maxlength="2" minlength="2" pattern="[A-Za-z]{2}" placeholder="DE" required></label>
+            <label>نام کشور<input name="name" maxlength="80" placeholder="آلمان" required></label>
+          </div>
+          <label class="check"><input name="enabled" type="checkbox" checked> نمایش کشور برای کاربران</label>
+          <div class="actions"><button type="submit">افزودن کشور</button><button type="button" id="cancel-country-edit" class="secondary hidden">لغو ویرایش</button></div>
+        </form>
+        <p class="hint">پرچم بر اساس کد دوحرفی کشور به‌صورت خودکار نمایش داده می‌شود. برای حذف کشور، ابتدا سرورهای وابسته را حذف یا به کشور دیگری منتقل کنید.</p>
+        <section id="country-list" class="country-list" aria-live="polite"></section>
+      </section>
       <section class="panel">
         <h3 id="form-title">افزودن سرور</h3>
         <form id="server-form">
           <input type="hidden" name="id">
           <div class="grid">
             <label>نام سرور<input name="name" maxlength="80" required></label>
-            <label>کد کشور (دو حرف)<input name="countryCode" maxlength="2" placeholder="DE" required></label>
+            <label>کشور<select name="countryCode" id="server-country" required><option value="">ابتدا کشور اضافه کنید</option></select></label>
             <label>موتور<select name="engine"><option value="xray">Xray</option><option value="wireguard">WireGuard</option></select></label>
             <label>پروتکل<select name="protocol" id="protocol"><option value="vless">VLESS</option><option value="vmess">VMess</option><option value="trojan">Trojan</option><option value="shadowsocks">Shadowsocks</option><option value="socks">SOCKS</option><option value="hysteria">Hysteria</option><option value="hysteria2">Hysteria2</option><option value="xray-json">Xray JSON</option></select></label>
           </div>
