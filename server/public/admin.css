@@ -22,3 +22,5 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#263951;color:var(
 .meta{color:var(--muted);font-size:13px;margin:6px 0 14px}.server-actions{display:flex;gap:8px}
 .hidden{display:none!important}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.panel{padding:16px}.server-head{align-items:flex-start;flex-direction:column}}
+
+.country-list{display:grid;gap:10px;margin-top:16px}.country-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:#0b192a}.country-info{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px}.country-info small{grid-column:2;color:var(--muted)}.country-flag{font-size:27px;line-height:1.2}.country-panel .section-title{margin:0 0 10px}.country-panel h3{margin:0}@media(max-width:600px){.country-card{align-items:flex-start;flex-direction:column}.country-card .server-actions{width:100%}.country-card button{flex:1}}
