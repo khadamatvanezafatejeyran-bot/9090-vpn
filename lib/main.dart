@@ -124,7 +124,11 @@ class _HomePageState extends State<HomePage> {
     } catch (error) {
       if (mounted) setState(() => _error = _errorMessage(error));
     } finally {
-      if (mounted)  Future<void> _connectOrDisconnect() async {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _connectOrDisconnect() async {
     if (_busy) return;
     if (_state == VpnConnectionState.connected) {
       await _disconnect();
@@ -189,9 +193,6 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-ed) setState(() => _busy = false);
-    }
-  }
 
   Future<void> _disconnect() async {
     setState(() {
