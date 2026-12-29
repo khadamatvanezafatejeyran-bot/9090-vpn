@@ -117,7 +117,7 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
   app.get('/api/v1/servers/:id/profile', async (req, res, next) => {
     try {
       const { rows } = await pool.query(
-        `SELECT id, name, country_code, engine, protocol, config_ciphertext, config_iv, config_tag
+        `SELECT s.id, s.name, s.country_code, s.engine, s.protocol, s.config_ciphertext, s.config_iv, s.config_tag
          FROM vpn_servers s INNER JOIN countries c ON c.country_code = s.country_code WHERE s.id = $1 AND s.enabled = true AND c.enabled = true`,
         [req.params.id],
       );
