@@ -242,6 +242,18 @@ class _HomePageState extends State<HomePage> {
 
   String _countryFlag(String countryCode) {
     final code = countryCode.toUpperCase();
+    if (code.length != 2 ||
+        code.codeUnits.any((letter) => letter < 0x41 || letter > 0x5A)) {
+      return '';
+    }
+    final flag = String.fromCharCodes(
+      code.codeUnits.map((letter) => 0x1F1E6 + letter - 0x41),
+    );
+    return '$flag ';
+  }
+
+  String _countryFlag(String countryCode) {
+    final code = countryCode.toUpperCase();
     if (code.length != 2 || code.codeUnits.any((letter) => letter < 0x41 || letter > 0x5A)) return '';
     final flag = String.fromCharCodes(
       code.codeUnits.map((letter) => 0x1F1E6 + letter - 0x41),
@@ -629,7 +641,7 @@ class _EmptyServers extends StatelessWidget {
                         ),
                         title: Text(server.name),
                         subtitle: Text(
-                          '${server.countryCode} · ${_engineName(server.engine)} · ${server.protocol}',
+                          '${_countryFlag(server.countryCode)}${server.countryCode} · ${_engineName(server.engine)} · ${server.protocol}',
                         ),
                         onTap: () => setState(() => _selected = server),
                       ),
