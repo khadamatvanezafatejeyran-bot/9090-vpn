@@ -70,9 +70,10 @@ class _ConnectionProgressPageState extends State<ConnectionProgressPage>
           child: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final globeSize =
-                    math.min(constraints.maxWidth * 0.94, constraints.maxHeight * 0.49)
-                        .clamp(230.0, 390.0);
+                final globeSize = math
+                    .min(constraints.maxWidth * 0.94, constraints.maxHeight * 0.49)
+                    .clamp(210.0, 390.0)
+                    .toDouble();
                 return Column(
                   children: [
                     const SizedBox(height: 22),
@@ -254,8 +255,6 @@ class _PixelOrbitPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = math.min(size.width, size.height) * 0.335;
-    final rect = Rect.fromCircle(center: center, radius: radius);
-
     canvas.drawCircle(
       center,
       radius * 1.12,
@@ -328,11 +327,6 @@ class _PixelOrbitPainter extends CustomPainter {
     _drawComet(canvas, center, radius, 1 - phase, 0.58,
         const Color(0xFFFFB45C));
 
-    // Keep the sphere geometry anchored to its intended visual bounds.
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, rect.width * 0, rect.height * 0),
-      Paint(),
-    );
   }
 
   void _drawOrbit(Canvas canvas, Offset center, double radius, double tilt,
