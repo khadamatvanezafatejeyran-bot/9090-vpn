@@ -8,6 +8,7 @@ import 'services/ads_service.dart';
 import 'services/api_service.dart';
 import 'services/vpn_service.dart';
 import 'pages/settings_page.dart';
+import 'pages/connection_progress_page.dart';
 import 'services/app_theme_controller.dart';
 import 'localization/app_strings.dart';
 
@@ -123,42 +124,72 @@ class _HomePageState extends State<HomePage> {
     } catch (error) {
       if (mounted) setState(() => _error = _errorMessage(error));
     } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  Future<void> _connectOrDisconnect() async {
+      if (mounted)  Future<void> _connectOrDisconnect() async {
     if (_busy) return;
     if (_state == VpnConnectionState.connected) {
       await _disconnect();
       return;
     }
+
     final selected = _selected;
     if (selected == null) {
-      _showMessage(AppStrings.of(AppStrings.languageNotifier.value).ui('selectServerFirst'));
+      _showMessage(
+        AppStrings.of(AppStrings.languageNotifier.value).ui('selectServerFirst'),
+      );
       return;
     }
+
+    final navigator = Navigator.of(context);
+    final progressRoute = PageRouteBuilder<void>(
+      pageBuilder: (_, __, ___) => const ConnectionProgressPage(),
+      transitionsBuilder: (_, animation, __, child) =>
+          FadeTransition(opacity: animation, child: child),
+    );
+    final minimumDisplayTime =
+        Future<void>.delayed(const Duration(milliseconds: 3500));
 
     setState(() {
       _busy = true;
       _error = null;
     });
+    navigator.push<void>(progressRoute);
+
     try {
       final profile = await _api.fetchProfile(selected.id);
       await AdsService.instance.showBeforeConnect();
+
       await _vpn.connect(
         profile: profile.config!,
         remark: profile.name,
         wireguard: profile.engine == VpnEngine.wireguard,
       );
+
+      if (_vpn.currentState != VpnConnectionState.connected) {
+        throw const VpnConnectionException();
+      }
+
+      await minimumDisplayTime;
+      if (progressRoute.isActive && navigator.mounted) {
+        navigator.removeRoute(progressRoute);
+      }
+
       if (mounted) {
-        _showMessage(AppStrings.of(AppStrings.languageNotifier.value).ui('vpnEngineActive'));
+        _showMessage(
+          AppStrings.of(AppStrings.languageNotifier.value).ui('vpnEngineActive'),
+        );
         unawaited(AdsService.instance.showAfterConnected());
       }
     } catch (error) {
+      if (progressRoute.isActive && navigator.mounted) {
+        navigator.removeRoute(progressRoute);
+      }
       if (mounted) setState(() => _error = _errorMessage(error));
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+ed) setState(() => _busy = false);
     }
   }
 
