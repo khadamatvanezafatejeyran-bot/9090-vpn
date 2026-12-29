@@ -291,10 +291,11 @@
         method: editingCountryCode ? 'PUT' : 'POST',
         body: JSON.stringify({ ...payload, countryCode: code }),
       });
+      const wasEditing = Boolean(editingCountryCode);
       resetCountryForm();
       await loadCountries();
       await loadServers();
-      message(editingCountryCode ? 'اطلاعات کشور بروزرسانی شد.' : 'کشور اضافه شد.');
+      message(wasEditing ? 'اطلاعات کشور بروزرسانی شد.' : 'کشور اضافه شد.');
     } catch (error) { message(error.message, true); }
     finally { button.disabled = false; }
   });
@@ -314,5 +315,5 @@
   engine.addEventListener('change', updateProtocols);
   updateProtocols();
   showDashboard();
-  if (token) Promise.all([loadCountries(), loadServers()]).catch((error) => message(error.message, true));
+  if (token) loadCountries().then(() => loadServers()).catch((error) => message(error.message, true));
 })();
