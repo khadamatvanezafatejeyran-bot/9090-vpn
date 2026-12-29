@@ -152,7 +152,7 @@ class _HomePageState extends State<HomePage> {
       _busy = true;
       _error = null;
     });
-    navigator.push<void>(progressRoute);
+    unawaited(navigator.push<void>(progressRoute));
 
     try {
       final profile = await _api.fetchProfile(selected.id);
