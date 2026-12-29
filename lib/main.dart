@@ -242,7 +242,13 @@ class _HomePageState extends State<HomePage> {
 
   String _countryFlag(String countryCode) {
     final code = countryCode.toUpperCase();
-    if (!RegExp(r'^[A-Z]{2}
+    if (code.length != 2 || code.codeUnits.any((letter) => letter < 0x41 || letter > 0x5A)) return '';
+    final flag = String.fromCharCodes(
+      code.codeUnits.map((letter) => 0x1F1E6 + letter - 0x41),
+    );
+    return '$flag ';
+  }
+
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
