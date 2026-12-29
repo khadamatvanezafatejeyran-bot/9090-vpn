@@ -97,10 +97,11 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
   app.get('/api/v1/servers', async (_req, res, next) => {
     try {
       const { rows } = await pool.query(
-        `SELECT s.id, s.name, s.country_code, s.engine, s.protocol
-         FROM vpn_servers s INNER JOIN countries c ON c.country_code = s.country_code
-         WHERE s.enabled = true AND c.enabled = true
-         ORDER BY s.country_code, s.name`,
+        `SELECT id, name, country_code, engine, protocol
+         FROM vpn_servers WHERE enabled = true
+           AND EXISTS (SELECT 1 FROM countries
+                       WHERE countries.country_code = vpn_servers.country_code AND countries.enabled = true)
+         ORDER BY country_code, name`,
       );
       res.json(rows.map((row) => ({
         id: row.id,
@@ -117,8 +118,10 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
   app.get('/api/v1/servers/:id/profile', async (req, res, next) => {
     try {
       const { rows } = await pool.query(
-        `SELECT s.id, s.name, s.country_code, s.engine, s.protocol, s.config_ciphertext, s.config_iv, s.config_tag
-         FROM vpn_servers s INNER JOIN countries c ON c.country_code = s.country_code WHERE s.id = $1 AND s.enabled = true AND c.enabled = true`,
+        `SELECT id, name, country_code, engine, protocol, config_ciphertext, config_iv, config_tag
+         FROM vpn_servers WHERE id = $1 AND enabled = true
+           AND EXISTS (SELECT 1 FROM countries
+                       WHERE countries.country_code = vpn_servers.country_code AND countries.enabled = true)`,
         [req.params.id],
       );
       if (!rows[0]) return res.status(404).json({ error: 'Server not found' });
