@@ -97,9 +97,10 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
   app.get('/api/v1/servers', async (_req, res, next) => {
     try {
       const { rows } = await pool.query(
-        `SELECT id, name, country_code, engine, protocol
-         FROM vpn_servers WHERE enabled = true
-         ORDER BY country_code, name`,
+        `SELECT s.id, s.name, s.country_code, s.engine, s.protocol
+         FROM vpn_servers s INNER JOIN countries c ON c.country_code = s.country_code
+         WHERE s.enabled = true AND c.enabled = true
+         ORDER BY s.country_code, s.name`,
       );
       res.json(rows.map((row) => ({
         id: row.id,
@@ -117,7 +118,7 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
     try {
       const { rows } = await pool.query(
         `SELECT id, name, country_code, engine, protocol, config_ciphertext, config_iv, config_tag
-         FROM vpn_servers WHERE id = $1 AND enabled = true`,
+         FROM vpn_servers s INNER JOIN countries c ON c.country_code = s.country_code WHERE s.id = $1 AND s.enabled = true AND c.enabled = true`,
         [req.params.id],
       );
       if (!rows[0]) return res.status(404).json({ error: 'Server not found' });
@@ -156,6 +157,66 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
     } catch (error) {
       next(error);
     }
+  });
+
+  app.get('/api/admin/countries', requireAdmin, async (_req, res, next) => {
+    try {
+      const { rows } = await pool.query(
+        `SELECT c.country_code, c.name, c.enabled, COUNT(s.id)::int AS server_count
+         FROM countries c LEFT JOIN vpn_servers s ON s.country_code = c.country_code
+         GROUP BY c.country_code, c.name, c.enabled ORDER BY c.name`,
+      );
+      res.set('Cache-Control', 'no-store');
+      res.json(rows.map((row) => ({
+        countryCode: row.country_code.trim(), name: row.name,
+        enabled: row.enabled, serverCount: row.server_count,
+      })));
+    } catch (error) { next(error); }
+  });
+
+  app.post('/api/admin/countries', requireAdmin, async (req, res, next) => {
+    try {
+      const countryCode = typeof req.body?.countryCode === 'string' ? req.body.countryCode.trim().toUpperCase() : '';
+      const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+      if (!/^[A-Z]{2}$/.test(countryCode) || !name || name.length > 80) {
+        return res.status(400).json({ error: 'کد کشور باید دو حرف انگلیسی و نام کشور ۱ تا ۸۰ نویسه باشد.' });
+      }
+      const { rows } = await pool.query(
+        'INSERT INTO countries (country_code, name, enabled) VALUES ($1, $2, $3) RETURNING country_code, name, enabled',
+        [countryCode, name, req.body.enabled !== false],
+      );
+      res.status(201).json({ countryCode: rows[0].country_code.trim(), name: rows[0].name, enabled: rows[0].enabled });
+    } catch (error) {
+      if (error.code === '23505') return res.status(409).json({ error: 'این کد کشور قبلاً ثبت شده است.' });
+      next(error);
+    }
+  });
+
+  app.put('/api/admin/countries/:code', requireAdmin, async (req, res, next) => {
+    try {
+      const code = String(req.params.code || '').toUpperCase();
+      const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+      if (!/^[A-Z]{2}$/.test(code) || !name || name.length > 80) {
+        return res.status(400).json({ error: 'نام کشور باید بین ۱ تا ۸۰ نویسه باشد.' });
+      }
+      const { rows } = await pool.query(
+        'UPDATE countries SET name = $1, enabled = $2, updated_at = NOW() WHERE country_code = $3 RETURNING country_code, name, enabled',
+        [name, req.body.enabled !== false, code],
+      );
+      if (!rows[0]) return res.status(404).json({ error: 'کشور پیدا نشد.' });
+      res.json({ countryCode: rows[0].country_code.trim(), name: rows[0].name, enabled: rows[0].enabled });
+    } catch (error) { next(error); }
+  });
+
+  app.delete('/api/admin/countries/:code', requireAdmin, async (req, res, next) => {
+    try {
+      const code = String(req.params.code || '').toUpperCase();
+      const count = await pool.query('SELECT COUNT(*)::int AS total FROM vpn_servers WHERE country_code = $1', [code]);
+      if (count.rows[0].total > 0) return res.status(409).json({ error: 'این کشور سرور دارد؛ ابتدا سرورهای آن را منتقل یا حذف کنید.' });
+      const result = await pool.query('DELETE FROM countries WHERE country_code = $1', [code]);
+      if (result.rowCount === 0) return res.status(404).json({ error: 'کشور پیدا نشد.' });
+      res.status(204).end();
+    } catch (error) { next(error); }
   });
 
   app.post('/api/admin/servers', requireAdmin, async (req, res, next) => {
@@ -241,6 +302,20 @@ async function main() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS countries (
+      country_code CHAR(2) PRIMARY KEY,
+      name VARCHAR(80) NOT NULL,
+      enabled BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await pool.query(`
+    INSERT INTO countries (country_code, name)
+    SELECT DISTINCT country_code, country_code FROM vpn_servers
+    ON CONFLICT (country_code) DO NOTHING
   `);
   await pool.query('CREATE INDEX IF NOT EXISTS vpn_servers_enabled_country ON vpn_servers (enabled, country_code)');
   const app = createApp({ pool, adminUsername, adminPassword, sessionSecret, configKey });
