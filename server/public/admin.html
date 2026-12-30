@@ -28,7 +28,6 @@
       <section class="panel accordion-panel" data-accordion="countries">
         <div class="accordion-heading"><button type="button" class="accordion-toggle" id="countries-toggle" aria-expanded="false" aria-controls="countries-content"><span>مدیریت کشورها</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button><button type="button" id="refresh-countries" class="secondary">بروزرسانی</button></div>
         <div class="accordion-content" id="countries-content" hidden>
-        <div class="section-title"><h3>مدیریت کشورها</h3><button type="button" id="refresh-countries" class="secondary">بروزرسانی</button></div>
         <form id="country-form">
           <div class="grid">
             <label>کد دوحرفی کشور<input name="countryCode" maxlength="2" minlength="2" pattern="[A-Za-z]{2}" placeholder="DE" required></label>
@@ -45,7 +44,6 @@
       <section class="panel accordion-panel" data-accordion="announcements">
         <div class="accordion-heading"><button type="button" class="accordion-toggle" id="announcements-toggle" aria-expanded="false" aria-controls="announcements-content"><span>مدیریت نوار اطلاع‌رسانی</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button><button type="button" id="refresh-announcements" class="secondary">بروزرسانی</button></div>
         <div class="accordion-content" id="announcements-content" hidden>
-        <div class="section-title"><h3>مدیریت نوار اطلاع‌رسانی</h3><button type="button" id="refresh-announcements" class="secondary">بروزرسانی</button></div>
         <form id="announcement-form">
           <input type="hidden" name="id">
           <label>متن پیام<input name="message" maxlength="300" required placeholder="پیام اطلاع‌رسانی برای کاربران"></label>
@@ -60,7 +58,6 @@
       <section class="panel accordion-panel" data-accordion="banners">
         <div class="accordion-heading"><button type="button" class="accordion-toggle" id="banners-toggle" aria-expanded="false" aria-controls="banners-content"><span>مدیریت بنر تبلیغاتی</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button><button type="button" id="refresh-banner" class="secondary">بروزرسانی</button></div>
         <div class="accordion-content" id="banners-content" hidden>
-        <div class="section-title"><h3>مدیریت بنر تبلیغاتی</h3><button type="button" id="refresh-banner" class="secondary">بروزرسانی</button></div>
         <form id="banner-form">
           <input type="hidden" name="id">
           <div class="grid">
@@ -94,9 +91,10 @@
         </form>
         <p class="hint">کانفیگ‌ها در پایگاه‌داده رمزگذاری می‌شوند. هرگز کلید یا کانفیگ را در مخزن، پیام‌ها یا لاگ‌ها قرار ندهید.</p>
 
+          <section id="server-list" class="server-list" aria-live="polite"></section>
         </div>
       </section>
-      <section id="server-list" class="server-list" aria-live="polite"></section>
+      
     </section>
   </main>
 </body>
