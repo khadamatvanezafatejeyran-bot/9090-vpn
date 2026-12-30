@@ -77,3 +77,9 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#263951;color:var(
   .accordion-content{height:56vh;min-height:160px;padding:12px 13px 16px}
   .accordion-heading>.secondary{padding:8px 10px;font-size:12px}
 }
+
+.subscription-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.subscription-option{display:grid;gap:5px;padding:14px;border:1px solid #285174;border-radius:13px;background:linear-gradient(145deg,rgba(17,43,69,.9),rgba(8,24,42,.92))}
+.subscription-option strong{color:var(--text);font-size:14px}
+.subscription-option span{color:var(--muted);font-size:12px;line-height:1.7}
+@media(max-width:600px){.subscription-options{grid-template-columns:1fr}}
