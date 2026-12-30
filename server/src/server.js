@@ -495,7 +495,7 @@ async function main() {
     )
   `);
   await pool.query(`
-    DO $
+    DO $migration$
     BEGIN
       IF NOT EXISTS (
         SELECT 1 FROM panel_migrations
@@ -510,7 +510,7 @@ async function main() {
         INSERT INTO panel_migrations (migration_key)
         VALUES ('reset_old_server_configs_2026_12_30');
       END IF;
-    END $;
+    END $migration$;
   `);
   await pool.query(`
     CREATE TABLE IF NOT EXISTS video_ad_settings (
