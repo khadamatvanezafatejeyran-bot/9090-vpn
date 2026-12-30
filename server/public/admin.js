@@ -21,6 +21,16 @@
   const bannerList = document.getElementById('banner-list');
   let announcements = [];
   let banners = [];
+  let selectedCountryCode = '';
+
+  function updateStats() {
+    const put = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = String(value); };
+    put('stat-countries', countries.length);
+    put('stat-servers', servers.length);
+    put('stat-enabled', servers.filter((item) => item.enabled).length);
+    put('stat-announcements', announcements.filter((item) => item.enabled).length);
+    put('stat-banners', banners.filter((item) => item.enabled).length);
+  }
 
   function renderManagedItems(items, container, kind) {
     container.replaceChildren();
@@ -87,10 +97,12 @@
   async function loadAnnouncements() {
     announcements = await request('/api/admin/announcements');
     renderManagedItems(announcements, announcementList, 'announcement');
+    updateStats();
   }
   async function loadBanners() {
     banners = await request('/api/admin/banners');
     renderManagedItems(banners, bannerList, 'banner');
+    updateStats();
   }
   function resetManagedForm(form, kind) {
     form.reset();
@@ -145,47 +157,43 @@
   function renderCountries() {
     countryList.replaceChildren();
     renderCountryOptions(serverForm.elements.countryCode.value);
+    const all = document.createElement('button');
+    all.type = 'button';
+    all.className = selectedCountryCode ? 'secondary' : 'country-filter active';
+    all.textContent = 'نمایش همهٔ موقعیت‌ها';
+    all.addEventListener('click', () => { selectedCountryCode = ''; renderCountries(); renderServers(); });
+    countryList.append(all);
     if (!countries.length) {
       const empty = document.createElement('p');
       empty.className = 'hint';
-      empty.textContent = 'هنوز کشوری ثبت نشده است.';
+      empty.textContent = 'فهرست کشورها هنوز آماده نشده است.';
       countryList.append(empty);
+      updateStats();
       return;
     }
     for (const country of countries) {
-      const card = document.createElement('article');
-      card.className = 'country-card';
-      const info = document.createElement('div');
-      info.className = 'country-info';
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'country-card country-filter' + (selectedCountryCode === country.countryCode ? ' active' : '');
       const flag = document.createElement('span');
       flag.className = 'country-flag';
       flag.textContent = countryFlag(country.countryCode);
+      const info = document.createElement('span');
+      info.className = 'country-info';
       const name = document.createElement('strong');
-      name.textContent = `${country.name} · ${country.countryCode}`;
+      name.textContent = country.name;
       const count = document.createElement('small');
-      count.textContent = `${country.serverCount} سرور · ${country.enabled ? 'فعال' : 'غیرفعال'}`;
-      info.append(flag, name, count);
-      const actions = document.createElement('div');
-      actions.className = 'server-actions';
-      const edit = document.createElement('button');
-      edit.className = 'secondary';
-      edit.textContent = 'ویرایش';
-      edit.addEventListener('click', () => editCountry(country));
-      const remove = document.createElement('button');
-      remove.className = 'danger';
-      remove.textContent = 'حذف';
-      remove.addEventListener('click', async () => {
-        if (!window.confirm(`کشور «${country.name}» حذف شود؟`)) return;
-        try {
-          await request(`/api/admin/countries/${encodeURIComponent(country.countryCode)}`, { method: 'DELETE' });
-          await loadCountries();
-          message('کشور حذف شد.');
-        } catch (error) { message(error.message, true); }
+      count.textContent = `${country.serverCount} موقعیت · ${country.enabled ? 'فعال' : 'غیرفعال'}`;
+      info.append(name, count);
+      card.append(flag, info);
+      card.addEventListener('click', () => {
+        selectedCountryCode = selectedCountryCode === country.countryCode ? '' : country.countryCode;
+        renderCountries();
+        renderServers();
       });
-      actions.append(edit, remove);
-      card.append(info, actions);
       countryList.append(card);
     }
+    updateStats();
   }
 
   async function loadCountries() {
@@ -273,6 +281,7 @@
     serverForm.elements.id.value = server.id;
     serverForm.elements.name.value = server.name;
     serverForm.elements.countryCode.value = server.countryCode;
+    serverForm.elements.accessType.value = server.accessType || 'free';
     engine.value = server.engine;
     updateProtocols();
     protocol.value = server.protocol;
@@ -285,14 +294,15 @@
 
   function renderServers() {
     list.replaceChildren();
-    if (servers.length === 0) {
+    const visibleServers = selectedCountryCode ? servers.filter((item) => item.countryCode === selectedCountryCode) : servers;
+    if (visibleServers.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'hint';
-      empty.textContent = 'هنوز سروری ثبت نشده است.';
+      empty.textContent = selectedCountryCode ? 'برای این کشور هنوز موقعیتی ثبت نشده است.' : 'هنوز موقعیتی ثبت نشده است.';
       list.append(empty);
       return;
     }
-    for (const server of servers) {
+    for (const server of visibleServers) {
       const card = document.createElement('article');
       card.className = 'server-card';
       const head = document.createElement('div');
@@ -323,7 +333,7 @@
       const meta = document.createElement('p');
       meta.className = 'meta';
       const country = countries.find((item) => item.countryCode === server.countryCode);
-      meta.textContent = `${country ? countryFlag(country.countryCode) + ' ' + country.name + ' · ' : ''}${server.countryCode} · ${server.engine} · ${server.protocol} · ${server.enabled ? 'فعال' : 'غیرفعال'}`;
+      meta.textContent = `${country ? countryFlag(country.countryCode) + ' ' + country.name + ' · ' : ''}${server.countryCode} · ${server.engine} · ${server.protocol} · ${server.accessType === 'premium' ? 'اشتراکی' : 'رایگان'} · ${server.enabled ? 'فعال' : 'غیرفعال'}`;
       card.append(head, meta);
       list.append(card);
     }
@@ -372,6 +382,7 @@
       countryCode: serverForm.elements.countryCode.value,
       engine: engine.value,
       protocol: protocol.value,
+      accessType: serverForm.elements.accessType.value,
       config: serverForm.elements.config.value,
       enabled: serverForm.elements.enabled.checked,
     };
@@ -463,6 +474,7 @@
     sessionStorage.removeItem(tokenKey);
     showDashboard();
     renderServers();
+    updateStats();
     message('از پنل خارج شدید.');
   });
   engine.addEventListener('change', updateProtocols);
