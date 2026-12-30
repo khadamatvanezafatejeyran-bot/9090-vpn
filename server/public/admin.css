@@ -37,11 +37,11 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#263951;color:var(
   box-shadow:0 5px 18px rgba(0,93,190,.10),inset 0 1px 0 rgba(112,190,255,.08);
   transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
 }
-.accordion-heading{display:flex;align-items:center;gap:10px;padding:7px 12px}
+.accordion-heading{display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:88px}
 .accordion-toggle{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   flex:1;min-width:0;text-align:right;background:transparent;color:var(--text);
-  padding:14px 11px;font-size:16px;font-weight:800;
+  padding:18px 12px;font-size:19px;font-weight:800;
 }
 .accordion-toggle:focus-visible{outline:2px solid #35a9ff;outline-offset:2px;border-radius:10px}
 .accordion-chevron{
@@ -49,7 +49,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#263951;color:var(
   border:1px solid #1765a6;border-radius:10px;background:rgba(0,110,210,.13);
   color:#65c5ff;font-size:0;line-height:1;
 }
-.accordion-chevron::before{content:"+";font-size:25px;font-weight:500;line-height:1}
+.accordion-chevron::before{content:"+";font-size:30px;font-weight:500;line-height:1}
 .accordion-panel.is-open{
   border-color:#168ee8;
   box-shadow:0 0 0 1px rgba(25,145,235,.16),0 0 20px rgba(0,115,220,.16);
@@ -59,20 +59,20 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#263951;color:var(
 }
 .accordion-panel.is-open .accordion-chevron::before{content:"−"}
 .accordion-content{
-  height:min(56vh,560px);min-height:180px;overflow-y:auto;
+  display:block;height:min(56vh,560px);min-height:180px;overflow-y:auto;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
   padding:14px 20px 20px;border-top:1px solid rgba(44,132,196,.35);
   scrollbar-width:thin;scrollbar-color:#287db7 transparent;
   background:linear-gradient(180deg,rgba(5,17,31,.45),rgba(8,24,42,.22));
 }
-.accordion-content[hidden]{display:none}
+.accordion-content[hidden]{display:none!important}
 .accordion-content>.section-title{margin-top:12px}
 .accordion-content .server-list{padding-bottom:8px}
 .accordion-heading>.secondary{flex:0 0 auto}
 @media(max-width:600px){
-  .accordion-panel{border-radius:15px;margin-bottom:13px}
-  .accordion-heading{padding:6px 9px}
-  .accordion-toggle{font-size:15px;padding:12px 8px}
+  .accordion-panel{border-radius:20px;margin-bottom:18px}
+  .accordion-heading{padding:8px 14px;min-height:76px}
+  .accordion-toggle{font-size:17px;padding:14px 10px}
   .accordion-chevron{flex-basis:30px;width:30px;height:30px}
   .accordion-content{height:56vh;min-height:160px;padding:12px 13px 16px}
   .accordion-heading>.secondary{padding:8px 10px;font-size:12px}
