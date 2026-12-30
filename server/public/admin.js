@@ -19,6 +19,7 @@
   const announcementList = document.getElementById('announcement-list');
   const bannerForm = document.getElementById('banner-form');
   const bannerList = document.getElementById('banner-list');
+  const videoAdsForm = document.getElementById('video-ads-form');
   let announcements = [];
   let banners = [];
   let selectedCountryCode = '';
@@ -103,6 +104,15 @@
     banners = await request('/api/admin/banners');
     renderManagedItems(banners, bannerList, 'banner');
     updateStats();
+  }
+  async function loadVideoAds() {
+    const slots = await request('/api/admin/video-ads');
+    const before = slots.find((item) => item.slot === 'before_connect') || {};
+    const after = slots.find((item) => item.slot === 'after_connect') || {};
+    videoAdsForm.elements.beforeUnitId.value = before.adUnitId || '';
+    videoAdsForm.elements.beforeEnabled.checked = Boolean(before.enabled);
+    videoAdsForm.elements.afterUnitId.value = after.adUnitId || '';
+    videoAdsForm.elements.afterEnabled.checked = Boolean(after.enabled);
   }
   function resetManagedForm(form, kind) {
     form.reset();
@@ -342,6 +352,7 @@
   async function loadServers() {
     servers = await request('/api/admin/servers');
     renderServers();
+    updateStats();
   }
 
   loginForm.addEventListener('submit', async (event) => {
@@ -364,6 +375,7 @@
       await loadServers();
       await loadAnnouncements();
       await loadBanners();
+      await loadVideoAds();
       message('وارد شدید.');
     } catch (error) {
       message(error.message, true);
@@ -440,6 +452,25 @@
     } catch (error) { message(error.message, true); }
     finally { button.disabled = false; }
   });
+  videoAdsForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = videoAdsForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      await request('/api/admin/video-ads', {
+        method: 'PUT',
+        body: JSON.stringify({
+          beforeUnitId: videoAdsForm.elements.beforeUnitId.value.trim(),
+          beforeEnabled: videoAdsForm.elements.beforeEnabled.checked,
+          afterUnitId: videoAdsForm.elements.afterUnitId.value.trim(),
+          afterEnabled: videoAdsForm.elements.afterEnabled.checked,
+        }),
+      });
+      await loadVideoAds();
+      message('تنظیمات تبلیغات ویدیویی ذخیره شد.');
+    } catch (error) { message(error.message, true); }
+    finally { button.disabled = false; }
+  });
   bannerForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = bannerForm.querySelector('button[type="submit"]');
@@ -481,5 +512,5 @@
   updateProtocols();
   setupAccordion();
   showDashboard();
-  if (token) loadCountries().then(() => Promise.all([loadServers(), loadAnnouncements(), loadBanners()])).catch((error) => message(error.message, true));
+  if (token) loadCountries().then(() => Promise.all([loadServers(), loadAnnouncements(), loadBanners(), loadVideoAds()])).catch((error) => message(error.message, true));
 })();
