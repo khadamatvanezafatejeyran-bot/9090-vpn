@@ -39,6 +39,32 @@
         <section id="country-list" class="country-list" aria-live="polite"></section>
       </section>
       <section class="panel">
+        <div class="section-title"><h3>مدیریت نوار اطلاع‌رسانی</h3><button type="button" id="refresh-announcements" class="secondary">بروزرسانی</button></div>
+        <form id="announcement-form">
+          <input type="hidden" name="id">
+          <label>متن پیام<input name="message" maxlength="300" required placeholder="پیام اطلاع‌رسانی برای کاربران"></label>
+          <label class="check"><input name="enabled" type="checkbox" checked> نمایش در اپلیکیشن</label>
+          <div class="actions"><button type="submit">افزودن پیام</button><button type="button" id="cancel-announcement-edit" class="secondary hidden">لغو ویرایش</button></div>
+        </form>
+        <p class="hint">پیام‌های فعال از طریق API برای نمایش در نوار متحرک اپلیکیشن ارائه می‌شوند.</p>
+        <section id="announcement-list" class="content-list" aria-live="polite"></section>
+      </section>
+      <section class="panel">
+        <div class="section-title"><h3>مدیریت بنر تبلیغاتی</h3><button type="button" id="refresh-banner" class="secondary">بروزرسانی</button></div>
+        <form id="banner-form">
+          <input type="hidden" name="id">
+          <div class="grid">
+            <label>عنوان بنر<input name="title" maxlength="120" required></label>
+            <label>نشانی تصویر بنر (HTTPS)<input name="imageUrl" type="url" maxlength="1000" placeholder="https://..." required></label>
+          </div>
+          <label>لینک مقصد (اختیاری)<input name="targetUrl" type="url" maxlength="1000" placeholder="https://..."></label>
+          <label class="check"><input name="enabled" type="checkbox" checked> نمایش بنر در اپلیکیشن</label>
+          <div class="actions"><button type="submit">ذخیره بنر</button><button type="button" id="cancel-banner-edit" class="secondary hidden">لغو ویرایش</button></div>
+        </form>
+        <p class="hint">فقط نشانی‌های HTTPS پذیرفته می‌شوند. بنر فعال از API عمومی اپلیکیشن قابل دریافت خواهد بود.</p>
+        <section id="banner-list" class="content-list" aria-live="polite"></section>
+      </section>
+      <section class="panel">
         <h3 id="form-title">افزودن سرور</h3>
         <form id="server-form">
           <input type="hidden" name="id">
