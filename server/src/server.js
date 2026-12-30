@@ -301,6 +301,47 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
     } catch (error) { next(error); }
   });
 
+  app.get('/api/admin/video-ads', requireAdmin, async (_req, res, next) => {
+    try {
+      const { rows } = await pool.query(
+        'SELECT slot_key, ad_unit_id, enabled FROM video_ad_settings ORDER BY slot_key',
+      );
+      res.set('Cache-Control', 'no-store');
+      res.json(rows.map((row) => ({ slot: row.slot_key, adUnitId: row.ad_unit_id, enabled: row.enabled })));
+    } catch (error) { next(error); }
+  });
+
+  app.put('/api/admin/video-ads', requireAdmin, async (req, res, next) => {
+    try {
+      const slots = [
+        { key: 'before_connect', adUnitId: req.body?.beforeUnitId, enabled: req.body?.beforeEnabled === true },
+        { key: 'after_connect', adUnitId: req.body?.afterUnitId, enabled: req.body?.afterEnabled === true },
+      ];
+      for (const slot of slots) {
+        const adUnitId = typeof slot.adUnitId === 'string' ? slot.adUnitId.trim() : '';
+        if (adUnitId.length > 300) return res.status(400).json({ error: 'شناسهٔ تبلیغ حداکثر ۳۰۰ نویسه است.' });
+        await pool.query(
+          `INSERT INTO video_ad_settings (slot_key, ad_unit_id, enabled)
+           VALUES ($1, $2, $3)
+           ON CONFLICT (slot_key) DO UPDATE
+           SET ad_unit_id = EXCLUDED.ad_unit_id, enabled = EXCLUDED.enabled, updated_at = NOW()`,
+          [slot.key, adUnitId || null, slot.enabled && Boolean(adUnitId)],
+        );
+      }
+      res.json({ ok: true });
+    } catch (error) { next(error); }
+  });
+
+  app.get('/api/v1/ads', async (_req, res, next) => {
+    try {
+      const { rows } = await pool.query(
+        'SELECT slot_key, ad_unit_id, enabled FROM video_ad_settings ORDER BY slot_key',
+      );
+      res.set('Cache-Control', 'public, max-age=60');
+      res.json(rows.map((row) => ({ slot: row.slot_key, adUnitId: row.ad_unit_id, enabled: row.enabled })));
+    } catch (error) { next(error); }
+  });
+
   app.get('/api/v1/content', async (_req, res, next) => {
     try {
       const [announcementResult, bannerResult] = await Promise.all([
@@ -470,6 +511,20 @@ async function main() {
         VALUES ('reset_old_server_configs_2026_12_30');
       END IF;
     END $;
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS video_ad_settings (
+      slot_key VARCHAR(32) PRIMARY KEY CHECK (slot_key IN ('before_connect', 'after_connect')),
+      ad_unit_id VARCHAR(300),
+      enabled BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await pool.query(`
+    INSERT INTO video_ad_settings (slot_key, enabled)
+    VALUES ('before_connect', FALSE), ('after_connect', FALSE)
+    ON CONFLICT (slot_key) DO NOTHING
   `);
   await pool.query('CREATE INDEX IF NOT EXISTS vpn_servers_enabled_country ON vpn_servers (enabled, country_code)');
   const app = createApp({ pool, adminUsername, adminPassword, sessionSecret, configKey });
