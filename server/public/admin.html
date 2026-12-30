@@ -10,129 +10,147 @@
 </head>
 <body>
   <main class="shell">
-    <header>
+    <header class="topbar">
       <div class="brand-mark">9</div>
-      <div><h1>9090 VPN</h1><p>پنل مدیریت سرورها</p></div>
+      <div><h1>9090 VPN</h1><p>مرکز مدیریت سرویس</p></div>
     </header>
     <p id="notice" class="notice" role="status" aria-live="polite"></p>
-    <section id="login-panel" class="panel">
+    <section id="login-panel" class="panel login-panel">
       <h2>ورود مدیر</h2>
       <form id="login-form">
         <label>نام کاربری<input name="username" autocomplete="username" required></label>
         <label>گذرواژه<input name="password" type="password" autocomplete="current-password" required></label>
-        <button type="submit">ورود</button>
+        <button type="submit">ورود به پنل</button>
       </form>
     </section>
     <section id="dashboard" class="hidden">
-      <div class="section-title"><h2>سرورها</h2><button id="logout" class="secondary">خروج</button></div>
-<section class="panel accordion-panel" data-accordion="countries">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="countries-toggle" aria-expanded="false" aria-controls="countries-content"><span>کشورها و موقعیت‌ها</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button></div>
+      <div class="section-title"><div><h2>مدیریت 9090VPN</h2><p class="hint">مدیریت سرورها، محتوا و امکانات سرویس رایگان</p></div><button id="logout" class="secondary">خروج</button></div>
+
+      <section class="panel summary-panel">
+        <h3>نمای کلی سرویس</h3>
+        <div class="summary-grid">
+          <article class="summary-card"><span>کشورهای ثبت‌شده</span><strong id="stat-countries">—</strong></article>
+          <article class="summary-card"><span>موقعیت‌ها و سرورها</span><strong id="stat-servers">—</strong></article>
+          <article class="summary-card"><span>سرورهای فعال</span><strong id="stat-enabled">—</strong></article>
+          <article class="summary-card"><span>پیام‌های فعال</span><strong id="stat-announcements">—</strong></article>
+          <article class="summary-card"><span>بنرهای فعال</span><strong id="stat-banners">—</strong></article>
+        </div>
+        <p class="hint">این آمار از اطلاعات واقعی ثبت‌شده در پنل محاسبه می‌شود؛ تعداد کاربران آنلاین تا زمان اتصال موتورهای VPN به سامانهٔ ثبت نشست نمایش داده نمی‌شود.</p>
+      </section>
+
+      <section class="panel accordion-panel" data-accordion="countries">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="countries-toggle" aria-expanded="false" aria-controls="countries-content"><span>کشورها و موقعیت‌ها</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
         <div class="accordion-content" id="countries-content" hidden>
-          <button type="button" id="refresh-countries" class="secondary">بروزرسانی</button>
-        <form id="country-form">
-          <div class="grid">
-            <label>کد دوحرفی کشور<input name="countryCode" maxlength="2" minlength="2" pattern="[A-Za-z]{2}" placeholder="DE" required></label>
-            <label>نام کشور<input name="name" maxlength="80" placeholder="آلمان" required></label>
-          </div>
-          <label class="check"><input name="enabled" type="checkbox" checked> نمایش کشور برای کاربران</label>
-          <div class="actions"><button type="submit">افزودن کشور</button><button type="button" id="cancel-country-edit" class="secondary hidden">لغو ویرایش</button></div>
-        </form>
-        <p class="hint">پرچم بر اساس کد دوحرفی کشور به‌صورت خودکار نمایش داده می‌شود. برای حذف کشور، ابتدا سرورهای وابسته را حذف یا به کشور دیگری منتقل کنید.</p>
-        <section id="country-list" class="country-list" aria-live="polite"></section>
+          <p class="section-intro">فهرست کشورها ثابت است. با انتخاب هر کشور، شهرها و موقعیت‌های ثبت‌شدهٔ آن را در بخش کانفیگ‌ها مدیریت کنید.</p>
+          <button type="button" id="refresh-countries" class="secondary">بروزرسانی فهرست</button>
+          <section id="country-list" class="country-list" aria-live="polite"></section>
+          <form id="country-form" class="hidden">
+            <div class="grid"><label>کد کشور<input name="countryCode" maxlength="2" minlength="2" required></label><label>نام کشور<input name="name" maxlength="80" required></label></div>
+            <label class="check"><input name="enabled" type="checkbox" checked> فعال</label>
+            <button type="submit">ذخیره کشور</button>
+            <button type="button" id="cancel-country-edit" class="secondary">لغو</button>
+          </form>
+        </div>
+      </section>
 
-        </div>
-      </section>
-            <section class="panel accordion-panel" data-accordion="servers">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="servers-toggle" aria-expanded="false" aria-controls="servers-content"><span>کانفیگ‌ها و سرورها</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
-        <div class="accordion-content" id="servers-content" hidden>
-          <section id="server-list" class="server-list" aria-live="polite"></section>
-
-        </div>
-      </section>
-      <section class="panel accordion-panel" data-accordion="subscriptions">
-        <div class="accordion-heading">
-          <button type="button" class="accordion-toggle" id="subscriptions-toggle" aria-expanded="false" aria-controls="subscriptions-content">
-            <span>مدیریت اشتراک‌ها</span><span class="accordion-chevron" aria-hidden="true"></span>
-          </button>
-        </div>
-        <div class="accordion-content" id="subscriptions-content" hidden>
-          <p class="hint">بخش اشتراک در این مرحله به‌صورت ساختار و فهرست گزینه‌ها اضافه شده است. اتصال به کاربران، پایگاه‌داده و کنترل دسترسی در مرحلهٔ نهایی پیاده‌سازی خواهد شد.</p>
-          <div class="subscription-options">
-            <article class="subscription-option"><strong>پلن‌ها و تعرفه‌ها</strong><span>تعریف اشتراک رایگان و پلن‌های پولی، قیمت و مدت اعتبار</span></article>
-            <article class="subscription-option"><strong>اشتراک کاربران</strong><span>مشاهده و جست‌وجوی اشتراک هر کاربر و وضعیت آن</span></article>
-            <article class="subscription-option"><strong>اختصاص و فعال‌سازی اشتراک</strong><span>اختصاص پلن به کاربر و تعیین زمان شروع</span></article>
-            <article class="subscription-option"><strong>تمدید و انقضای اشتراک</strong><span>تمدید، تاریخ پایان و مدیریت اشتراک‌های نزدیک به انقضا</span></article>
-            <article class="subscription-option"><strong>تعلیق و لغو اشتراک</strong><span>توقف موقت یا لغو دسترسی اشتراک</span></article>
-            <article class="subscription-option"><strong>محدودیت دستگاه‌ها</strong><span>تعیین تعداد دستگاه مجاز برای هر پلن</span></article>
-            <article class="subscription-option"><strong>سهمیه و مصرف ترافیک</strong><span>تعیین حجم مجاز و مشاهده مصرف، در صورت پشتیبانی زیرساخت</span></article>
-            <article class="subscription-option"><strong>وضعیت پرداخت‌ها</strong><span>ثبت و مشاهده پرداخت موفق، ناموفق و در انتظار</span></article>
-          </div>
-          <p class="hint">هیچ اشتراکی در حال حاضر از این بخش ساخته یا فعال نمی‌شود؛ قابلیت‌های عملیاتی پس از تکمیل سایر بخش‌های اپلیکیشن و بک‌اند اضافه خواهند شد.</p>
-        </div>
-      </section>
-      <section class="panel accordion-panel" data-accordion="devices">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="devices-toggle" aria-expanded="false" aria-controls="devices-content"><span>دستگاه‌های کاربران</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
-        <div class="accordion-content" id="devices-content" hidden>
-          <p class="hint">ابزار مدیریت دستگاه‌های کاربران هنوز در این پنل پیاده‌سازی نشده است.</p>
-        </div>
-      </section>
-<section class="panel accordion-panel" data-accordion="banners">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="banners-toggle" aria-expanded="false" aria-controls="banners-content"><span>تبلیغات و Smartlink</span><span class="accordion-chevron" aria-hidden="true"</span></button></div>
-        <div class="accordion-content" id="banners-content" hidden>
-          <button type="button" id="refresh-banner" class="secondary">بروزرسانی</button>
-        <form id="banner-form">
-          <input type="hidden" name="id">
-          <div class="grid">
-            <label>عنوان بنر<input name="title" maxlength="120" required></label>
-            <label>نشانی تصویر بنر (HTTPS)<input name="imageUrl" type="url" maxlength="1000" placeholder="https://..." required></label>
-          </div>
-          <label>لینک مقصد (اختیاری)<input name="targetUrl" type="url" maxlength="1000" placeholder="https://..."></label>
-          <label class="check"><input name="enabled" type="checkbox" checked> نمایش بنر در اپلیکیشن</label>
-          <div class="actions"><button type="submit">ذخیره بنر</button><button type="button" id="cancel-banner-edit" class="secondary hidden">لغو ویرایش</button></div>
-        </form>
-        <p class="hint">فقط نشانی‌های HTTPS پذیرفته می‌شوند. بنر فعال از API عمومی اپلیکیشن قابل دریافت خواهد بود.</p>
-        <section id="banner-list" class="content-list" aria-live="polite"></section>
-
-        </div>
-      </section>
-            <section class="panel accordion-panel" data-accordion="configs">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="configs-toggle" aria-expanded="false" aria-controls="configs-content"><span>افزودن یا ویرایش کانفیگ</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
+      <section class="panel accordion-panel" data-accordion="configs">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="configs-toggle" aria-expanded="false" aria-controls="configs-content"><span>مدیریت شهرها، سرورها و کانفیگ‌ها</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
         <div class="accordion-content" id="configs-content" hidden>
-        <h3 id="form-title">افزودن سرور</h3>
-        <form id="server-form">
-          <input type="hidden" name="id">
-          <div class="grid">
-            <label>نام سرور<input name="name" maxlength="80" required></label>
-            <label>کشور<select name="countryCode" id="server-country" required><option value="">ابتدا کشور اضافه کنید</option></select></label>
-            <label>موتور<select name="engine"><option value="xray">Xray</option><option value="wireguard">WireGuard</option></select></label>
-            <label>پروتکل<select name="protocol" id="protocol"><option value="vless">VLESS</option><option value="vmess">VMess</option><option value="trojan">Trojan</option><option value="shadowsocks">Shadowsocks</option><option value="socks">SOCKS</option><option value="hysteria">Hysteria</option><option value="hysteria2">Hysteria2</option><option value="xray-json">Xray JSON</option></select></label>
-          </div>
-          <label>کانفیگ <textarea name="config" rows="8" spellcheck="false" autocomplete="off" required></textarea></label>
-          <label class="check"><input name="enabled" type="checkbox" checked> فعال برای کاربران</label>
-          <div class="actions"><button type="submit">ذخیرهٔ امن</button><button type="button" id="cancel-edit" class="secondary hidden">لغو ویرایش</button></div>
-        </form>
-        <p class="hint">کانفیگ‌ها در پایگاه‌داده رمزگذاری می‌شوند. هرگز کلید یا کانفیگ را در مخزن، پیام‌ها یا لاگ‌ها قرار ندهید.</p>
-
-
+          <p class="section-intro">هر سرور یک موقعیت در یک کشور است. برای ساخت شهر یا موقعیت تازه، نام آن را وارد و کانفیگ را ثبت کنید.</p>
+          <h3 id="form-title">افزودن موقعیت یا کانفیگ</h3>
+          <form id="server-form">
+            <input type="hidden" name="id">
+            <div class="grid">
+              <label>نام شهر یا موقعیت<input name="name" maxlength="80" placeholder="مثلاً Amsterdam" required></label>
+              <label>کشور<select name="countryCode" id="server-country" required><option value="">انتخاب کشور</option></select></label>
+              <label>نوع دسترسی<select name="accessType"><option value="free">رایگان</option><option value="premium">اشتراکی (اتصال در مرحلهٔ پایانی)</option></select></label>
+              <label>موتور اتصال<select name="engine"><option value="xray">Xray</option><option value="wireguard">WireGuard</option></select></label>
+              <label>پروتکل<select name="protocol" id="protocol"><option value="vless">VLESS</option><option value="vmess">VMess</option><option value="trojan">Trojan</option><option value="shadowsocks">Shadowsocks</option><option value="socks">SOCKS</option><option value="hysteria">Hysteria</option><option value="hysteria2">Hysteria2</option><option value="xray-json">Xray JSON</option></select></label>
+            </div>
+            <label>کانفیگ<textarea name="config" rows="8" spellcheck="false" autocomplete="off" required></textarea></label>
+            <label class="check"><input name="enabled" type="checkbox" checked> فعال برای کاربران</label>
+            <div class="actions"><button type="submit">ذخیرهٔ امن کانفیگ</button><button type="button" id="cancel-edit" class="secondary hidden">لغو ویرایش</button></div>
+          </form>
+          <p class="hint">کانفیگ‌ها با AES-256-GCM رمزگذاری می‌شوند. کانفیگ‌های پولی فعلاً به کاربران ارائه نمی‌شوند.</p>
+          <section id="server-list" class="server-list" aria-live="polite"></section>
         </div>
       </section>
-<section class="panel accordion-panel" data-accordion="announcements">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="announcements-toggle" aria-expanded="false" aria-controls="announcements-content"><span>مدیریت نوار اطلاع‌رسانی</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button></div>
+
+      <section class="panel accordion-panel" data-accordion="ads">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="ads-toggle" aria-expanded="false" aria-controls="ads-content"><span>تبلیغات صفحهٔ اصلی</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
+        <div class="accordion-content" id="ads-content" hidden>
+          <p class="section-intro">مدیریت بنر ثابت صفحهٔ اصلی اپلیکیشن.</p>
+          <button type="button" id="refresh-banner" class="secondary">بروزرسانی</button>
+          <form id="banner-form">
+            <input type="hidden" name="id">
+            <div class="grid"><label>عنوان بنر<input name="title" maxlength="120" required></label><label>نشانی تصویر (HTTPS)<input name="imageUrl" type="url" maxlength="1000" placeholder="https://..." required></label></div>
+            <label>لینک مقصد (اختیاری)<input name="targetUrl" type="url" maxlength="1000" placeholder="https://..."></label>
+            <label class="check"><input name="enabled" type="checkbox" checked> نمایش بنر در اپلیکیشن</label>
+            <div class="actions"><button type="submit">ذخیره بنر</button><button type="button" id="cancel-banner-edit" class="secondary hidden">لغو ویرایش</button></div>
+          </form>
+          <section id="banner-list" class="content-list" aria-live="polite"></section>
+          <div class="deferred-note"><strong>تبلیغات ویدیویی قبل و بعد از اتصال</strong><span>جایگاه‌های تبلیغاتی در برنامهٔ تکمیل اپ تعریف می‌شوند؛ این بخش تا زمان اتصال SDK تبلیغات و چرخهٔ اتصال، فعال اعلام نمی‌شود.</span></div>
+        </div>
+      </section>
+
+      <section class="panel accordion-panel" data-accordion="announcements">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="announcements-toggle" aria-expanded="false" aria-controls="announcements-content"><span>نوار اطلاع‌رسانی متحرک</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
         <div class="accordion-content" id="announcements-content" hidden>
-          <button type="button" id="refresh-announcements" class="secondary">بروزرسانی</button>
-        <form id="announcement-form">
-          <input type="hidden" name="id">
-          <label>متن پیام<input name="message" maxlength="300" required placeholder="پیام اطلاع‌رسانی برای کاربران"></label>
-          <label class="check"><input name="enabled" type="checkbox" checked> نمایش در اپلیکیشن</label>
-          <div class="actions"><button type="submit">افزودن پیام</button><button type="button" id="cancel-announcement-edit" class="secondary hidden">لغو ویرایش</button></div>
-        </form>
-        <p class="hint">پیام‌های فعال از طریق API برای نمایش در نوار متحرک اپلیکیشن ارائه می‌شوند.</p>
-        <section id="announcement-list" class="content-list" aria-live="polite"></section>
-
+          <button type="button" id="refresh-announcements" class="secondary">بروزرسانی پیام‌ها</button>
+          <form id="announcement-form">
+            <input type="hidden" name="id">
+            <label>متن پیام<input name="message" maxlength="300" required placeholder="پیام اطلاع‌رسانی برای کاربران"></label>
+            <label class="check"><input name="enabled" type="checkbox" checked> نمایش در اپلیکیشن</label>
+            <div class="actions"><button type="submit">افزودن پیام</button><button type="button" id="cancel-announcement-edit" class="secondary hidden">لغو ویرایش</button></div>
+          </form>
+          <section id="announcement-list" class="content-list" aria-live="polite"></section>
         </div>
       </section>
-      
-      
+
+      <section class="panel accordion-panel" data-accordion="free-users">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="free-users-toggle" aria-expanded="false" aria-controls="free-users-content"><span>سیاست کاربران رایگان</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
+        <div class="accordion-content" id="free-users-content" hidden>
+          <div class="deferred-note"><strong>ثبت‌نام و مدیریت کاربران رایگان</strong><span>اپ فعلی ورود یا حساب کاربری ندارد. این قسمت پس از افزودن شناسهٔ کاربری و API احراز هویت فعال می‌شود؛ فعلاً فهرست یا آمار ساختگی نمایش داده نمی‌شود.</span></div>
+        </div>
+      </section>
+
+      <section class="panel accordion-panel" data-accordion="connections">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="connections-toggle" aria-expanded="false" aria-controls="connections-content"><span>وضعیت اتصال و سلامت سرورها</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
+        <div class="accordion-content" id="connections-content" hidden>
+          <div class="deferred-note"><strong>اتصال‌های زنده</strong><span>نمایش تعداد اتصال‌های فعال و قطع نشست‌ها به ثبت نشست در موتورهای VPN نیاز دارد. تا قبل از اتصال این زیرساخت، فقط فهرست و وضعیت فعال‌بودن کانفیگ‌ها در بخش سرورها قابل اتکاست.</span></div>
+        </div>
+      </section>
+
+      <section class="panel accordion-panel" data-accordion="reports">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="reports-toggle" aria-expanded="false" aria-controls="reports-content"><span>گزارش‌ها و امنیت</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
+        <div class="accordion-content" id="reports-content" hidden>
+          <div class="deferred-note"><strong>گزارش رویدادهای مدیریتی و امنیتی</strong><span>ثبت گزارش کامل تغییرات و ورودها به زیرساخت audit log نیاز دارد و در مرحلهٔ بعدی بک‌اند اضافه می‌شود.</span></div>
+        </div>
+      </section>
+
+      <section class="panel accordion-panel" data-accordion="support">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="support-toggle" aria-expanded="false" aria-controls="support-content"><span>تنظیمات برنامه و پشتیبانی</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
+        <div class="accordion-content" id="support-content" hidden>
+          <div class="deferred-note"><strong>اطلاعات پشتیبانی و محتوای برنامه</strong><span>مدیریت تماس با ما، پرسش‌های متداول، حریم خصوصی و دربارهٔ ما پس از تعریف API محتوای برنامه در همین بخش اضافه می‌شود.</span></div>
+        </div>
+      </section>
+
+      <section class="panel accordion-panel" data-accordion="subscriptions">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="subscriptions-toggle" aria-expanded="false" aria-controls="subscriptions-content"><span>مدیریت اشتراک‌ها</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
+        <div class="accordion-content" id="subscriptions-content" hidden>
+          <p class="section-intro">طبق برنامه، این قسمت فعلاً فقط فهرست گزینه‌هاست و در مرحلهٔ پایانی به حساب کاربران، پرداخت و کنترل دسترسی متصل می‌شود.</p>
+          <div class="subscription-options">
+            <article class="subscription-option"><strong>پلن‌ها و تعرفه‌ها</strong><span>پلن رایگان و پولی، قیمت و مدت اعتبار</span></article>
+            <article class="subscription-option"><strong>اشتراک کاربران</strong><span>مشاهده و جست‌وجوی اشتراک کاربران</span></article>
+            <article class="subscription-option"><strong>اختصاص و فعال‌سازی اشتراک</strong><span>اختصاص پلن و تعیین زمان شروع</span></article>
+            <article class="subscription-option"><strong>تمدید و انقضای اشتراک</strong><span>تمدید و مدیریت اشتراک‌های نزدیک به پایان</span></article>
+            <article class="subscription-option"><strong>تعلیق و لغو اشتراک</strong><span>توقف یا لغو دسترسی اشتراک</span></article>
+            <article class="subscription-option"><strong>محدودیت دستگاه‌ها</strong><span>تعداد دستگاه مجاز برای هر پلن</span></article>
+            <article class="subscription-option"><strong>سهمیه و مصرف ترافیک</strong><span>حجم مجاز و مصرف هر اشتراک</span></article>
+            <article class="subscription-option"><strong>وضعیت پرداخت‌ها</strong><span>پرداخت موفق، ناموفق و در انتظار</span></article>
+          </div>
+        </div>
+      </section>
     </section>
   </main>
 </body>
