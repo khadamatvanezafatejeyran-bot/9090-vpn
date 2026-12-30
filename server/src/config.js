@@ -56,6 +56,7 @@ function validateProfile(input) {
     ? input.countryCode.trim().toUpperCase()
     : '';
   const engine = input.engine;
+  const accessType = input.accessType === 'premium' ? 'premium' : 'free';
   const protocol = typeof input.protocol === 'string'
     ? input.protocol.trim().toLowerCase()
     : '';
@@ -102,6 +103,7 @@ function validateProfile(input) {
     countryCode,
     engine,
     protocol,
+    accessType,
     config,
     enabled: input.enabled !== false,
   };
