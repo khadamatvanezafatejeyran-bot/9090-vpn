@@ -49,6 +49,7 @@ function safeProfile(record, includeConfig = false, configKey) {
     countryCode: record.country_code,
     engine: record.engine,
     protocol: record.protocol,
+    accessType: record.access_type || 'free',
     enabled: record.enabled,
     createdAt: record.created_at,
   };
@@ -98,7 +99,7 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
     try {
       const { rows } = await pool.query(
         `SELECT id, name, country_code, engine, protocol
-         FROM vpn_servers WHERE enabled = true
+         FROM vpn_servers WHERE enabled = true AND COALESCE(access_type, 'free') = 'free'
            AND EXISTS (SELECT 1 FROM countries
                        WHERE countries.country_code = vpn_servers.country_code AND countries.enabled = true)
          ORDER BY country_code, name`,
@@ -118,8 +119,8 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
   app.get('/api/v1/servers/:id/profile', async (req, res, next) => {
     try {
       const { rows } = await pool.query(
-        `SELECT id, name, country_code, engine, protocol, config_ciphertext, config_iv, config_tag
-         FROM vpn_servers WHERE id = $1 AND enabled = true
+        `SELECT id, name, country_code, engine, protocol, access_type, config_ciphertext, config_iv, config_tag
+         FROM vpn_servers WHERE id = $1 AND enabled = true AND COALESCE(access_type, 'free') = 'free'
            AND EXISTS (SELECT 1 FROM countries
                        WHERE countries.country_code = vpn_servers.country_code AND countries.enabled = true)`,
         [req.params.id],
@@ -151,7 +152,7 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
   app.get('/api/admin/servers', requireAdmin, async (_req, res, next) => {
     try {
       const { rows } = await pool.query(
-        `SELECT id, name, country_code, engine, protocol, enabled, created_at,
+        `SELECT id, name, country_code, engine, protocol, access_type, enabled, created_at,
                 config_ciphertext, config_iv, config_tag
          FROM vpn_servers ORDER BY created_at DESC`,
       );
@@ -320,11 +321,11 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
       const encrypted = encryptConfig(profile.config, configKey);
       const { rows } = await pool.query(
         `INSERT INTO vpn_servers
-          (name, country_code, engine, protocol, enabled, config_ciphertext, config_iv, config_tag)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-         RETURNING id, name, country_code, engine, protocol, enabled, created_at,
+          (name, country_code, engine, protocol, access_type, enabled, config_ciphertext, config_iv, config_tag)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+         RETURNING id, name, country_code, engine, protocol, access_type, enabled, created_at,
                    config_ciphertext, config_iv, config_tag`,
-        [profile.name, profile.countryCode, profile.engine, profile.protocol, profile.enabled,
+        [profile.name, profile.countryCode, profile.engine, profile.protocol, profile.accessType, profile.enabled,
           encrypted.config_ciphertext, encrypted.config_iv, encrypted.config_tag],
       );
       res.set('Cache-Control', 'no-store');
@@ -341,12 +342,12 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
       const encrypted = encryptConfig(profile.config, configKey);
       const { rows } = await pool.query(
         `UPDATE vpn_servers
-         SET name = $1, country_code = $2, engine = $3, protocol = $4, enabled = $5,
-             config_ciphertext = $6, config_iv = $7, config_tag = $8, updated_at = NOW()
-         WHERE id = $9
-         RETURNING id, name, country_code, engine, protocol, enabled, created_at,
+         SET name = $1, country_code = $2, engine = $3, protocol = $4, access_type = $5, enabled = $6,
+             config_ciphertext = $7, config_iv = $8, config_tag = $9, updated_at = NOW()
+         WHERE id = $10
+         RETURNING id, name, country_code, engine, protocol, access_type, enabled, created_at,
                    config_ciphertext, config_iv, config_tag`,
-        [profile.name, profile.countryCode, profile.engine, profile.protocol, profile.enabled,
+        [profile.name, profile.countryCode, profile.engine, profile.protocol, profile.accessType, profile.enabled,
           encrypted.config_ciphertext, encrypted.config_iv, encrypted.config_tag, req.params.id],
       );
       if (!rows[0]) return res.status(404).json({ error: 'Server not found' });
@@ -395,9 +396,11 @@ async function main() {
       config_iv TEXT NOT NULL,
       config_tag TEXT NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      access_type VARCHAR(16) NOT NULL DEFAULT 'free' CHECK (access_type IN ('free', 'premium'))
     )
   `);
+  await pool.query("ALTER TABLE vpn_servers ADD COLUMN IF NOT EXISTS access_type VARCHAR(16) NOT NULL DEFAULT 'free'");
   await pool.query(`
     CREATE TABLE IF NOT EXISTS countries (
       country_code CHAR(2) PRIMARY KEY,
@@ -410,6 +413,14 @@ async function main() {
   await pool.query(`
     INSERT INTO countries (country_code, name)
     SELECT DISTINCT country_code, country_code FROM vpn_servers
+    ON CONFLICT (country_code) DO NOTHING
+  `);
+  await pool.query(`
+    INSERT INTO countries (country_code, name) VALUES
+      ('DE', 'آلمان'), ('NL', 'هلند'), ('US', 'ایالات متحده'), ('GB', 'بریتانیا'),
+      ('FR', 'فرانسه'), ('TR', 'ترکیه'), ('AE', 'امارات'), ('CA', 'کانادا'),
+      ('JP', 'ژاپن'), ('SG', 'سنگاپور'), ('SE', 'سوئد'), ('IT', 'ایتالیا'),
+      ('ES', 'اسپانیا'), ('FI', 'فنلاند'), ('PL', 'لهستان')
     ON CONFLICT (country_code) DO NOTHING
   `);
   await pool.query(`
