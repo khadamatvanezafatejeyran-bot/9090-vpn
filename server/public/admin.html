@@ -89,7 +89,21 @@
             <div class="actions"><button type="submit">ذخیره بنر</button><button type="button" id="cancel-banner-edit" class="secondary hidden">لغو ویرایش</button></div>
           </form>
           <section id="banner-list" class="content-list" aria-live="polite"></section>
-          <div class="deferred-note"><strong>تبلیغات ویدیویی قبل و بعد از اتصال</strong><span>جایگاه‌های تبلیغاتی در برنامهٔ تکمیل اپ تعریف می‌شوند؛ این بخش تا زمان اتصال SDK تبلیغات و چرخهٔ اتصال، فعال اعلام نمی‌شود.</span></div>
+          <h3>تبلیغات ویدیویی</h3>
+          <form id="video-ads-form">
+            <div class="ad-slot">
+              <strong>تبلیغ قبل از اتصال</strong>
+              <label>شناسهٔ واحد تبلیغاتی<input name="beforeUnitId" maxlength="300" placeholder="شناسهٔ Ad Unit"></label>
+              <label class="check"><input name="beforeEnabled" type="checkbox"> فعال باشد</label>
+            </div>
+            <div class="ad-slot">
+              <strong>تبلیغ بعد از اتصال</strong>
+              <label>شناسهٔ واحد تبلیغاتی<input name="afterUnitId" maxlength="300" placeholder="شناسهٔ Ad Unit"></label>
+              <label class="check"><input name="afterEnabled" type="checkbox"> فعال باشد</label>
+            </div>
+            <button type="submit">ذخیره تنظیمات تبلیغات ویدیویی</button>
+          </form>
+          <p class="hint">تنظیمات در سرور ذخیره می‌شوند. نمایش واقعی تبلیغ در اپ به اتصال این شناسه‌ها به SDK تبلیغات در مرحلهٔ تکمیل اپ نیاز دارد.</p>
         </div>
       </section>
 
@@ -107,33 +121,13 @@
         </div>
       </section>
 
-      <section class="panel accordion-panel" data-accordion="free-users">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="free-users-toggle" aria-expanded="false" aria-controls="free-users-content"><span>سیاست کاربران رایگان</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
-        <div class="accordion-content" id="free-users-content" hidden>
-          <div class="deferred-note"><strong>ثبت‌نام و مدیریت کاربران رایگان</strong><span>اپ فعلی ورود یا حساب کاربری ندارد. این قسمت پس از افزودن شناسهٔ کاربری و API احراز هویت فعال می‌شود؛ فعلاً فهرست یا آمار ساختگی نمایش داده نمی‌شود.</span></div>
-        </div>
-      </section>
 
-      <section class="panel accordion-panel" data-accordion="connections">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="connections-toggle" aria-expanded="false" aria-controls="connections-content"><span>وضعیت اتصال و سلامت سرورها</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
-        <div class="accordion-content" id="connections-content" hidden>
-          <div class="deferred-note"><strong>اتصال‌های زنده</strong><span>نمایش تعداد اتصال‌های فعال و قطع نشست‌ها به ثبت نشست در موتورهای VPN نیاز دارد. تا قبل از اتصال این زیرساخت، فقط فهرست و وضعیت فعال‌بودن کانفیگ‌ها در بخش سرورها قابل اتکاست.</span></div>
-        </div>
-      </section>
 
-      <section class="panel accordion-panel" data-accordion="reports">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="reports-toggle" aria-expanded="false" aria-controls="reports-content"><span>گزارش‌ها و امنیت</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
-        <div class="accordion-content" id="reports-content" hidden>
-          <div class="deferred-note"><strong>گزارش رویدادهای مدیریتی و امنیتی</strong><span>ثبت گزارش کامل تغییرات و ورودها به زیرساخت audit log نیاز دارد و در مرحلهٔ بعدی بک‌اند اضافه می‌شود.</span></div>
-        </div>
-      </section>
 
-      <section class="panel accordion-panel" data-accordion="support">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="support-toggle" aria-expanded="false" aria-controls="support-content"><span>تنظیمات برنامه و پشتیبانی</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
-        <div class="accordion-content" id="support-content" hidden>
-          <div class="deferred-note"><strong>اطلاعات پشتیبانی و محتوای برنامه</strong><span>مدیریت تماس با ما، پرسش‌های متداول، حریم خصوصی و دربارهٔ ما پس از تعریف API محتوای برنامه در همین بخش اضافه می‌شود.</span></div>
-        </div>
-      </section>
+
+
+
+
 
       <section class="panel accordion-panel" data-accordion="subscriptions">
         <div class="accordion-heading"><button type="button" class="accordion-toggle" id="subscriptions-toggle" aria-expanded="false" aria-controls="subscriptions-content"><span>مدیریت اشتراک‌ها</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
