@@ -222,6 +222,98 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
     } catch (error) { next(error); }
   });
 
+  app.get('/api/admin/announcements', requireAdmin, async (_req, res, next) => {
+    try {
+      const { rows } = await pool.query('SELECT id, message, enabled, created_at FROM announcements ORDER BY created_at DESC');
+      res.set('Cache-Control', 'no-store');
+      res.json(rows);
+    } catch (error) { next(error); }
+  });
+
+  app.post('/api/admin/announcements', requireAdmin, async (req, res, next) => {
+    try {
+      const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+      if (!message || message.length > 300) return res.status(400).json({error:'متن پیام باید بین ۱ تا ۳۰۰ نویسه باشد.'});
+      const { rows } = await pool.query('INSERT INTO announcements (message, enabled) VALUES ($1, $2) RETURNING id, message, enabled, created_at', [message, req.body.enabled !== false]);
+      res.status(201).json(rows[0]);
+    } catch (error) { next(error); }
+  });
+
+  app.put('/api/admin/announcements/:id', requireAdmin, async (req, res, next) => {
+    try {
+      const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+      if (!message || message.length > 300) return res.status(400).json({error:'متن پیام باید بین ۱ تا ۳۰۰ نویسه باشد.'});
+      const { rows } = await pool.query('UPDATE announcements SET message=$1, enabled=$2, updated_at=NOW() WHERE id=$3 RETURNING id, message, enabled, created_at', [message, req.body.enabled !== false, req.params.id]);
+      if (!rows[0]) return res.status(404).json({error:'پیام پیدا نشد.'});
+      res.json(rows[0]);
+    } catch (error) { next(error); }
+  });
+
+  app.delete('/api/admin/announcements/:id', requireAdmin, async (req, res, next) => {
+    try {
+      const result = await pool.query('DELETE FROM announcements WHERE id=$1', [req.params.id]);
+      if (!result.rowCount) return res.status(404).json({error:'پیام پیدا نشد.'});
+      res.status(204).end();
+    } catch (error) { next(error); }
+  });
+
+  app.get('/api/admin/banners', requireAdmin, async (_req, res, next) => {
+    try {
+      const { rows } = await pool.query('SELECT id, title, image_url, target_url, enabled, created_at FROM banners ORDER BY created_at DESC');
+      res.set('Cache-Control', 'no-store');
+      res.json(rows.map(row => ({id:row.id,title:row.title,imageUrl:row.image_url,targetUrl:row.target_url,enabled:row.enabled,createdAt:row.created_at})));
+    } catch (error) { next(error); }
+  });
+
+  app.post('/api/admin/banners', requireAdmin, async (req, res, next) => {
+    try {
+      const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+      const imageUrl = typeof req.body?.imageUrl === 'string' ? req.body.imageUrl.trim() : '';
+      const targetUrl = typeof req.body?.targetUrl === 'string' ? req.body.targetUrl.trim() : '';
+      if (!title || title.length > 120 || !/^https:\/\//i.test(imageUrl) || imageUrl.length > 1000 || (targetUrl && (!/^https:\/\//i.test(targetUrl) || targetUrl.length > 1000))) {
+        return res.status(400).json({error:'عنوان الزامی است و نشانی تصویر و لینک مقصد باید HTTPS معتبر باشند.'});
+      }
+      const { rows } = await pool.query('INSERT INTO banners (title,image_url,target_url,enabled) VALUES ($1,$2,$3,$4) RETURNING id,title,image_url,target_url,enabled,created_at', [title,imageUrl,targetUrl || null,req.body.enabled !== false]);
+      res.status(201).json({id:rows[0].id,title:rows[0].title,imageUrl:rows[0].image_url,targetUrl:rows[0].target_url,enabled:rows[0].enabled,createdAt:rows[0].created_at});
+    } catch (error) { next(error); }
+  });
+
+  app.put('/api/admin/banners/:id', requireAdmin, async (req, res, next) => {
+    try {
+      const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+      const imageUrl = typeof req.body?.imageUrl === 'string' ? req.body.imageUrl.trim() : '';
+      const targetUrl = typeof req.body?.targetUrl === 'string' ? req.body.targetUrl.trim() : '';
+      if (!title || title.length > 120 || !/^https:\/\//i.test(imageUrl) || imageUrl.length > 1000 || (targetUrl && (!/^https:\/\//i.test(targetUrl) || targetUrl.length > 1000))) {
+        return res.status(400).json({error:'عنوان الزامی است و نشانی تصویر و لینک مقصد باید HTTPS معتبر باشند.'});
+      }
+      const { rows } = await pool.query('UPDATE banners SET title=$1,image_url=$2,target_url=$3,enabled=$4,updated_at=NOW() WHERE id=$5 RETURNING id,title,image_url,target_url,enabled,created_at', [title,imageUrl,targetUrl || null,req.body.enabled !== false,req.params.id]);
+      if (!rows[0]) return res.status(404).json({error:'بنر پیدا نشد.'});
+      res.json({id:rows[0].id,title:rows[0].title,imageUrl:rows[0].image_url,targetUrl:rows[0].target_url,enabled:rows[0].enabled,createdAt:rows[0].created_at});
+    } catch (error) { next(error); }
+  });
+
+  app.delete('/api/admin/banners/:id', requireAdmin, async (req, res, next) => {
+    try {
+      const result = await pool.query('DELETE FROM banners WHERE id=$1', [req.params.id]);
+      if (!result.rowCount) return res.status(404).json({error:'بنر پیدا نشد.'});
+      res.status(204).end();
+    } catch (error) { next(error); }
+  });
+
+  app.get('/api/v1/content', async (_req, res, next) => {
+    try {
+      const [announcementResult, bannerResult] = await Promise.all([
+        pool.query('SELECT id, message FROM announcements WHERE enabled=true ORDER BY created_at DESC'),
+        pool.query('SELECT id, title, image_url, target_url FROM banners WHERE enabled=true ORDER BY created_at DESC LIMIT 1'),
+      ]);
+      res.set('Cache-Control', 'public, max-age=60');
+      res.json({
+        announcements: announcementResult.rows,
+        banner: bannerResult.rows[0] ? {id:bannerResult.rows[0].id,title:bannerResult.rows[0].title,imageUrl:bannerResult.rows[0].image_url,targetUrl:bannerResult.rows[0].target_url} : null,
+      });
+    } catch (error) { next(error); }
+  });
+
   app.post('/api/admin/servers', requireAdmin, async (req, res, next) => {
     try {
       const profile = validateProfile(req.body);
@@ -319,6 +411,26 @@ async function main() {
     INSERT INTO countries (country_code, name)
     SELECT DISTINCT country_code, country_code FROM vpn_servers
     ON CONFLICT (country_code) DO NOTHING
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS announcements (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      message VARCHAR(300) NOT NULL,
+      enabled BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS banners (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      title VARCHAR(120) NOT NULL,
+      image_url TEXT NOT NULL,
+      target_url TEXT,
+      enabled BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
   `);
   await pool.query('CREATE INDEX IF NOT EXISTS vpn_servers_enabled_country ON vpn_servers (enabled, country_code)');
   const app = createApp({ pool, adminUsername, adminPassword, sessionSecret, configKey });
