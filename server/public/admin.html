@@ -26,8 +26,9 @@
     <section id="dashboard" class="hidden">
       <div class="section-title"><h2>سرورها</h2><button id="logout" class="secondary">خروج</button></div>
       <section class="panel accordion-panel" data-accordion="countries">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="countries-toggle" aria-expanded="false" aria-controls="countries-content"><span>مدیریت کشورها</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button><button type="button" id="refresh-countries" class="secondary">بروزرسانی</button></div>
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="countries-toggle" aria-expanded="false" aria-controls="countries-content"><span>مدیریت کشورها</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button></div>
         <div class="accordion-content" id="countries-content" hidden>
+          <button type="button" id="refresh-countries" class="secondary">بروزرسانی</button>
         <form id="country-form">
           <div class="grid">
             <label>کد دوحرفی کشور<input name="countryCode" maxlength="2" minlength="2" pattern="[A-Za-z]{2}" placeholder="DE" required></label>
@@ -42,8 +43,9 @@
         </div>
       </section>
       <section class="panel accordion-panel" data-accordion="announcements">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="announcements-toggle" aria-expanded="false" aria-controls="announcements-content"><span>مدیریت نوار اطلاع‌رسانی</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button><button type="button" id="refresh-announcements" class="secondary">بروزرسانی</button></div>
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="announcements-toggle" aria-expanded="false" aria-controls="announcements-content"><span>مدیریت نوار اطلاع‌رسانی</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button></div>
         <div class="accordion-content" id="announcements-content" hidden>
+          <button type="button" id="refresh-announcements" class="secondary">بروزرسانی</button>
         <form id="announcement-form">
           <input type="hidden" name="id">
           <label>متن پیام<input name="message" maxlength="300" required placeholder="پیام اطلاع‌رسانی برای کاربران"></label>
@@ -56,8 +58,9 @@
         </div>
       </section>
       <section class="panel accordion-panel" data-accordion="banners">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="banners-toggle" aria-expanded="false" aria-controls="banners-content"><span>مدیریت بنر تبلیغاتی</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button><button type="button" id="refresh-banner" class="secondary">بروزرسانی</button></div>
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="banners-toggle" aria-expanded="false" aria-controls="banners-content"><span>مدیریت بنر تبلیغاتی</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button></div>
         <div class="accordion-content" id="banners-content" hidden>
+          <button type="button" id="refresh-banner" class="secondary">بروزرسانی</button>
         <form id="banner-form">
           <input type="hidden" name="id">
           <div class="grid">
