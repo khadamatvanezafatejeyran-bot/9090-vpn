@@ -25,8 +25,8 @@
     </section>
     <section id="dashboard" class="hidden">
       <div class="section-title"><h2>سرورها</h2><button id="logout" class="secondary">خروج</button></div>
-      <section class="panel accordion-panel" data-accordion="countries">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="countries-toggle" aria-expanded="false" aria-controls="countries-content"><span>مدیریت کشورها</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button></div>
+<section class="panel accordion-panel" data-accordion="countries">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="countries-toggle" aria-expanded="false" aria-controls="countries-content"><span>کشورها و موقعیت‌ها</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button></div>
         <div class="accordion-content" id="countries-content" hidden>
           <button type="button" id="refresh-countries" class="secondary">بروزرسانی</button>
         <form id="country-form">
@@ -42,23 +42,21 @@
 
         </div>
       </section>
-      <section class="panel accordion-panel" data-accordion="announcements">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="announcements-toggle" aria-expanded="false" aria-controls="announcements-content"><span>مدیریت نوار اطلاع‌رسانی</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button></div>
-        <div class="accordion-content" id="announcements-content" hidden>
-          <button type="button" id="refresh-announcements" class="secondary">بروزرسانی</button>
-        <form id="announcement-form">
-          <input type="hidden" name="id">
-          <label>متن پیام<input name="message" maxlength="300" required placeholder="پیام اطلاع‌رسانی برای کاربران"></label>
-          <label class="check"><input name="enabled" type="checkbox" checked> نمایش در اپلیکیشن</label>
-          <div class="actions"><button type="submit">افزودن پیام</button><button type="button" id="cancel-announcement-edit" class="secondary hidden">لغو ویرایش</button></div>
-        </form>
-        <p class="hint">پیام‌های فعال از طریق API برای نمایش در نوار متحرک اپلیکیشن ارائه می‌شوند.</p>
-        <section id="announcement-list" class="content-list" aria-live="polite"></section>
+            <section class="panel accordion-panel" data-accordion="servers">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="servers-toggle" aria-expanded="false" aria-controls="servers-content"><span>کانفیگ‌ها و سرورها</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
+        <div class="accordion-content" id="servers-content" hidden>
+          <section id="server-list" class="server-list" aria-live="polite"></section>
 
         </div>
       </section>
-      <section class="panel accordion-panel" data-accordion="banners">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="banners-toggle" aria-expanded="false" aria-controls="banners-content"><span>مدیریت بنر تبلیغاتی</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button></div>
+      <section class="panel accordion-panel" data-accordion="devices">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="devices-toggle" aria-expanded="false" aria-controls="devices-content"><span>دستگاه‌های کاربران</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
+        <div class="accordion-content" id="devices-content" hidden>
+          <p class="hint">ابزار مدیریت دستگاه‌های کاربران هنوز در این پنل پیاده‌سازی نشده است.</p>
+        </div>
+      </section>
+<section class="panel accordion-panel" data-accordion="banners">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="banners-toggle" aria-expanded="false" aria-controls="banners-content"><span>تبلیغات و Smartlink</span><span class="accordion-chevron" aria-hidden="true"</span></button></div>
         <div class="accordion-content" id="banners-content" hidden>
           <button type="button" id="refresh-banner" class="secondary">بروزرسانی</button>
         <form id="banner-form">
@@ -76,8 +74,8 @@
 
         </div>
       </section>
-      <section class="panel accordion-panel" data-accordion="configs">
-        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="configs-toggle" aria-expanded="false" aria-controls="configs-content"><span>افزودن و مدیریت سرورها</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button></div>
+            <section class="panel accordion-panel" data-accordion="configs">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="configs-toggle" aria-expanded="false" aria-controls="configs-content"><span>افزودن یا ویرایش کانفیگ</span><span class="accordion-chevron" aria-hidden="true"></span></button></div>
         <div class="accordion-content" id="configs-content" hidden>
         <h3 id="form-title">افزودن سرور</h3>
         <form id="server-form">
@@ -94,9 +92,25 @@
         </form>
         <p class="hint">کانفیگ‌ها در پایگاه‌داده رمزگذاری می‌شوند. هرگز کلید یا کانفیگ را در مخزن، پیام‌ها یا لاگ‌ها قرار ندهید.</p>
 
-          <section id="server-list" class="server-list" aria-live="polite"></section>
+
         </div>
       </section>
+<section class="panel accordion-panel" data-accordion="announcements">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="announcements-toggle" aria-expanded="false" aria-controls="announcements-content"><span>مدیریت نوار اطلاع‌رسانی</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button></div>
+        <div class="accordion-content" id="announcements-content" hidden>
+          <button type="button" id="refresh-announcements" class="secondary">بروزرسانی</button>
+        <form id="announcement-form">
+          <input type="hidden" name="id">
+          <label>متن پیام<input name="message" maxlength="300" required placeholder="پیام اطلاع‌رسانی برای کاربران"></label>
+          <label class="check"><input name="enabled" type="checkbox" checked> نمایش در اپلیکیشن</label>
+          <div class="actions"><button type="submit">افزودن پیام</button><button type="button" id="cancel-announcement-edit" class="secondary hidden">لغو ویرایش</button></div>
+        </form>
+        <p class="hint">پیام‌های فعال از طریق API برای نمایش در نوار متحرک اپلیکیشن ارائه می‌شوند.</p>
+        <section id="announcement-list" class="content-list" aria-live="polite"></section>
+
+        </div>
+      </section>
+      
       
     </section>
   </main>
