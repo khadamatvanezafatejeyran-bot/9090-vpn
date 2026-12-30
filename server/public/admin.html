@@ -34,6 +34,8 @@
           <article class="summary-card"><span>سرورهای فعال</span><strong id="stat-enabled">—</strong></article>
           <article class="summary-card"><span>پیام‌های فعال</span><strong id="stat-announcements">—</strong></article>
           <article class="summary-card"><span>بنرهای فعال</span><strong id="stat-banners">—</strong></article>
+          <article class="summary-card"><span>کانفیگ‌های رایگان</span><strong id="stat-free">—</strong></article>
+          <article class="summary-card"><span>کانفیگ‌های اشتراکی</span><strong id="stat-premium">—</strong></article>
         </div>
         <p class="hint">این آمار از اطلاعات واقعی ثبت‌شده در پنل محاسبه می‌شود؛ تعداد کاربران آنلاین تا زمان اتصال موتورهای VPN به سامانهٔ ثبت نشست نمایش داده نمی‌شود.</p>
       </section>
@@ -67,6 +69,10 @@
             <div class="actions"><button type="submit">ذخیرهٔ امن کانفیگ</button><button type="button" id="cancel-edit" class="secondary hidden">لغو ویرایش</button></div>
           </form>
           <p class="hint">کانفیگ‌ها با AES-256-GCM رمزگذاری می‌شوند. کانفیگ‌های پولی فعلاً به کاربران ارائه نمی‌شوند.</p>
+          <div class="server-toolbar">
+            <label>فیلتر نوع دسترسی<select id="access-filter"><option value="all">همهٔ کانفیگ‌ها</option><option value="free">فقط رایگان</option><option value="premium">فقط اشتراکی</option></select></label>
+            <button type="button" id="refresh-servers" class="secondary">بروزرسانی کانفیگ‌ها</button>
+          </div>
           <section id="server-list" class="server-list" aria-live="polite"></section>
         </div>
       </section>
