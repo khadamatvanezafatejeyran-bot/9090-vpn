@@ -15,6 +15,90 @@
   let servers = [];
   let countries = [];
   let editingCountryCode = '';
+  const announcementForm = document.getElementById('announcement-form');
+  const announcementList = document.getElementById('announcement-list');
+  const bannerForm = document.getElementById('banner-form');
+  const bannerList = document.getElementById('banner-list');
+  let announcements = [];
+  let banners = [];
+
+  function renderManagedItems(items, container, kind) {
+    container.replaceChildren();
+    if (!items.length) {
+      const empty = document.createElement('p');
+      empty.className = 'hint';
+      empty.textContent = kind === 'announcement' ? 'هنوز پیامی ثبت نشده است.' : 'هنوز بنری ثبت نشده است.';
+      container.append(empty);
+      return;
+    }
+    for (const item of items) {
+      const card = document.createElement('article');
+      card.className = 'content-card';
+      const details = document.createElement('div');
+      const heading = document.createElement('strong');
+      heading.textContent = kind === 'announcement' ? item.message : item.title;
+      const meta = document.createElement('small');
+      meta.textContent = item.enabled ? 'فعال' : 'غیرفعال';
+      details.append(heading, meta);
+      if (kind === 'banner') {
+        const image = document.createElement('a');
+        image.href = item.imageUrl;
+        image.target = '_blank';
+        image.rel = 'noopener noreferrer';
+        image.textContent = 'مشاهده تصویر بنر';
+        details.append(image);
+      }
+      const actions = document.createElement('div');
+      actions.className = 'server-actions';
+      const edit = document.createElement('button');
+      edit.className = 'secondary';
+      edit.textContent = 'ویرایش';
+      edit.addEventListener('click', () => {
+        const form = kind === 'announcement' ? announcementForm : bannerForm;
+        form.elements.id.value = item.id;
+        if (kind === 'announcement') form.elements.message.value = item.message;
+        else {
+          form.elements.title.value = item.title;
+          form.elements.imageUrl.value = item.imageUrl;
+          form.elements.targetUrl.value = item.targetUrl || '';
+        }
+        form.elements.enabled.checked = item.enabled;
+        form.querySelector('button[type="submit"]').textContent = 'ذخیره تغییرات';
+        document.getElementById(kind === 'announcement' ? 'cancel-announcement-edit' : 'cancel-banner-edit').classList.remove('hidden');
+        form.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+      const remove = document.createElement('button');
+      remove.className = 'danger';
+      remove.textContent = 'حذف';
+      remove.addEventListener('click', async () => {
+        if (!window.confirm(kind === 'announcement' ? 'این پیام حذف شود؟' : 'این بنر حذف شود؟')) return;
+        try {
+          await request(`/api/admin/${kind === 'announcement' ? 'announcements' : 'banners'}/${encodeURIComponent(item.id)}`, {method:'DELETE'});
+          await (kind === 'announcement' ? loadAnnouncements() : loadBanners());
+          message(kind === 'announcement' ? 'پیام حذف شد.' : 'بنر حذف شد.');
+        } catch (error) { message(error.message, true); }
+      });
+      actions.append(edit, remove);
+      card.append(details, actions);
+      container.append(card);
+    }
+  }
+
+  async function loadAnnouncements() {
+    announcements = await request('/api/admin/announcements');
+    renderManagedItems(announcements, announcementList, 'announcement');
+  }
+  async function loadBanners() {
+    banners = await request('/api/admin/banners');
+    renderManagedItems(banners, bannerList, 'banner');
+  }
+  function resetManagedForm(form, kind) {
+    form.reset();
+    form.elements.id.value = '';
+    form.elements.enabled.checked = true;
+    form.querySelector('button[type="submit"]').textContent = kind === 'announcement' ? 'افزودن پیام' : 'ذخیره بنر';
+    document.getElementById(kind === 'announcement' ? 'cancel-announcement-edit' : 'cancel-banner-edit').classList.add('hidden');
+  }
 
   function countryFlag(code) {
     return [...String(code || '').toUpperCase()].map((char) =>
@@ -242,6 +326,8 @@
       showDashboard();
       await loadCountries();
       await loadServers();
+      await loadAnnouncements();
+      await loadBanners();
       message('وارد شدید.');
     } catch (error) {
       message(error.message, true);
@@ -301,6 +387,47 @@
   });
 
   document.getElementById('cancel-country-edit').addEventListener('click', resetCountryForm);
+  announcementForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = announcementForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    const id = announcementForm.elements.id.value;
+    const payload = {message:announcementForm.elements.message.value.trim(), enabled:announcementForm.elements.enabled.checked};
+    try {
+      await request(id ? `/api/admin/announcements/${encodeURIComponent(id)}` : '/api/admin/announcements', {
+        method:id ? 'PUT' : 'POST', body:JSON.stringify(payload),
+      });
+      resetManagedForm(announcementForm, 'announcement');
+      await loadAnnouncements();
+      message(id ? 'پیام بروزرسانی شد.' : 'پیام اضافه شد.');
+    } catch (error) { message(error.message, true); }
+    finally { button.disabled = false; }
+  });
+  bannerForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = bannerForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    const id = bannerForm.elements.id.value;
+    const payload = {
+      title:bannerForm.elements.title.value.trim(),
+      imageUrl:bannerForm.elements.imageUrl.value.trim(),
+      targetUrl:bannerForm.elements.targetUrl.value.trim(),
+      enabled:bannerForm.elements.enabled.checked,
+    };
+    try {
+      await request(id ? `/api/admin/banners/${encodeURIComponent(id)}` : '/api/admin/banners', {
+        method:id ? 'PUT' : 'POST', body:JSON.stringify(payload),
+      });
+      resetManagedForm(bannerForm, 'banner');
+      await loadBanners();
+      message(id ? 'بنر بروزرسانی شد.' : 'بنر ذخیره شد.');
+    } catch (error) { message(error.message, true); }
+    finally { button.disabled = false; }
+  });
+  document.getElementById('cancel-announcement-edit').addEventListener('click', () => resetManagedForm(announcementForm, 'announcement'));
+  document.getElementById('cancel-banner-edit').addEventListener('click', () => resetManagedForm(bannerForm, 'banner'));
+  document.getElementById('refresh-announcements').addEventListener('click', () => loadAnnouncements().then(() => message('پیام‌ها بروزرسانی شدند.')).catch((error) => message(error.message, true)));
+  document.getElementById('refresh-banner').addEventListener('click', () => loadBanners().then(() => message('بنر بروزرسانی شد.')).catch((error) => message(error.message, true)));
   document.getElementById('refresh-countries').addEventListener('click', () =>
     loadCountries().then(() => message('فهرست کشورها بروزرسانی شد.')).catch((error) => message(error.message, true)));
   document.getElementById('cancel-edit').addEventListener('click', resetForm);
@@ -315,5 +442,5 @@
   engine.addEventListener('change', updateProtocols);
   updateProtocols();
   showDashboard();
-  if (token) loadCountries().then(() => loadServers()).catch((error) => message(error.message, true));
+  if (token) loadCountries().then(() => Promise.all([loadServers(), loadAnnouncements(), loadBanners()])).catch((error) => message(error.message, true));
 })();
