@@ -8,13 +8,11 @@
   const list = document.getElementById('server-list');
   const engine = serverForm.elements.engine;
   const protocol = document.getElementById('protocol');
-  const countryForm = document.getElementById('country-form');
   const countryList = document.getElementById('country-list');
   const countrySelect = document.getElementById('server-country');
   let token = sessionStorage.getItem(tokenKey) || '';
   let servers = [];
   let countries = [];
-  let editingCountryCode = '';
   const announcementForm = document.getElementById('announcement-form');
   const announcementList = document.getElementById('announcement-list');
   const bannerForm = document.getElementById('banner-form');
@@ -144,25 +142,7 @@
     }
   }
 
-  function resetCountryForm() {
-    countryForm.reset();
-    countryForm.elements.enabled.checked = true;
-    editingCountryCode = '';
-    countryForm.elements.countryCode.disabled = false;
-    countryForm.querySelector('button[type="submit"]').textContent = 'افزودن کشور';
-    document.getElementById('cancel-country-edit').classList.add('hidden');
-  }
 
-  function editCountry(country) {
-    editingCountryCode = country.countryCode;
-    countryForm.elements.countryCode.value = country.countryCode;
-    countryForm.elements.countryCode.disabled = true;
-    countryForm.elements.name.value = country.name;
-    countryForm.elements.enabled.checked = country.enabled;
-    countryForm.querySelector('button[type="submit"]').textContent = 'ذخیره تغییرات';
-    document.getElementById('cancel-country-edit').classList.remove('hidden');
-    countryForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
 
   function renderCountries() {
     countryList.replaceChildren();
@@ -196,10 +176,23 @@
       count.textContent = `${country.serverCount} موقعیت · ${country.enabled ? 'فعال' : 'غیرفعال'}`;
       info.append(name, count);
       card.append(flag, info);
+      card.setAttribute('aria-pressed', String(selectedCountryCode === country.countryCode));
       card.addEventListener('click', () => {
         selectedCountryCode = selectedCountryCode === country.countryCode ? '' : country.countryCode;
         renderCountries();
         renderServers();
+        const configsPanel = dashboard.querySelector('[data-accordion="configs"]');
+        const configsToggle = configsPanel.querySelector('.accordion-toggle');
+        const configsContent = configsPanel.querySelector('.accordion-content');
+        for (const panel of dashboard.querySelectorAll('[data-accordion]')) {
+          const content = panel.querySelector('.accordion-content');
+          const toggle = panel.querySelector('.accordion-toggle');
+          content.hidden = panel !== configsPanel;
+          toggle.setAttribute('aria-expanded', String(panel === configsPanel));
+          panel.classList.toggle('is-open', panel === configsPanel);
+        }
+        configsContent.scrollTop = 0;
+        configsPanel.scrollIntoView({behavior:'smooth',block:'start'});
       });
       countryList.append(card);
     }
@@ -413,29 +406,7 @@
     }
   });
 
-  countryForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const button = countryForm.querySelector('button[type="submit"]');
-    button.disabled = true;
-    const code = countryForm.elements.countryCode.value.trim().toUpperCase();
-    const payload = { name: countryForm.elements.name.value.trim(), enabled: countryForm.elements.enabled.checked };
-    try {
-      await request(editingCountryCode
-        ? `/api/admin/countries/${encodeURIComponent(editingCountryCode)}`
-        : '/api/admin/countries', {
-        method: editingCountryCode ? 'PUT' : 'POST',
-        body: JSON.stringify({ ...payload, countryCode: code }),
-      });
-      const wasEditing = Boolean(editingCountryCode);
-      resetCountryForm();
-      await loadCountries();
-      await loadServers();
-      message(wasEditing ? 'اطلاعات کشور بروزرسانی شد.' : 'کشور اضافه شد.');
-    } catch (error) { message(error.message, true); }
-    finally { button.disabled = false; }
-  });
 
-  document.getElementById('cancel-country-edit').addEventListener('click', resetCountryForm);
   announcementForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = announcementForm.querySelector('button[type="submit"]');
