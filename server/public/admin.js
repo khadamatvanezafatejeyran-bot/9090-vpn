@@ -21,6 +21,7 @@
   let announcements = [];
   let banners = [];
   let selectedCountryCode = '';
+  const accessFilter = document.getElementById('access-filter');
 
   function updateStats() {
     const put = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = String(value); };
@@ -29,6 +30,8 @@
     put('stat-enabled', servers.filter((item) => item.enabled).length);
     put('stat-announcements', announcements.filter((item) => item.enabled).length);
     put('stat-banners', banners.filter((item) => item.enabled).length);
+    put('stat-free', servers.filter((item) => item.accessType !== 'premium').length);
+    put('stat-premium', servers.filter((item) => item.accessType === 'premium').length);
   }
 
   function renderManagedItems(items, container, kind) {
@@ -297,11 +300,15 @@
 
   function renderServers() {
     list.replaceChildren();
-    const visibleServers = selectedCountryCode ? servers.filter((item) => item.countryCode === selectedCountryCode) : servers;
+    const visibleServers = servers.filter((item) =>
+      (!selectedCountryCode || item.countryCode === selectedCountryCode) &&
+      (accessFilter.value === 'all' || (item.accessType || 'free') === accessFilter.value));
     if (visibleServers.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'hint';
-      empty.textContent = selectedCountryCode ? 'برای این کشور هنوز موقعیتی ثبت نشده است.' : 'هنوز موقعیتی ثبت نشده است.';
+      empty.textContent = selectedCountryCode
+        ? (accessFilter.value === 'all' ? 'برای این کشور هنوز موقعیتی ثبت نشده است.' : 'در این کشور کانفیگی با این نوع دسترسی ثبت نشده است.')
+        : (accessFilter.value === 'all' ? 'هنوز موقعیتی ثبت نشده است.' : 'کانفیگی با این نوع دسترسی ثبت نشده است.');
       list.append(empty);
       return;
     }
@@ -467,6 +474,9 @@
   document.getElementById('cancel-banner-edit').addEventListener('click', () => resetManagedForm(bannerForm, 'banner'));
   document.getElementById('refresh-announcements').addEventListener('click', () => loadAnnouncements().then(() => message('پیام‌ها بروزرسانی شدند.')).catch((error) => message(error.message, true)));
   document.getElementById('refresh-banner').addEventListener('click', () => loadBanners().then(() => message('بنر بروزرسانی شد.')).catch((error) => message(error.message, true)));
+  document.getElementById('refresh-servers').addEventListener('click', () =>
+    loadServers().then(() => message('فهرست کانفیگ‌ها بروزرسانی شد.')).catch((error) => message(error.message, true)));
+  accessFilter.addEventListener('change', renderServers);
   document.getElementById('refresh-countries').addEventListener('click', () =>
     loadCountries().then(() => message('فهرست کشورها بروزرسانی شد.')).catch((error) => message(error.message, true)));
   document.getElementById('cancel-edit').addEventListener('click', resetForm);
