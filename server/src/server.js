@@ -179,51 +179,6 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
     } catch (error) { next(error); }
   });
 
-  app.post('/api/admin/countries', requireAdmin, async (req, res, next) => {
-    try {
-      const countryCode = typeof req.body?.countryCode === 'string' ? req.body.countryCode.trim().toUpperCase() : '';
-      const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
-      if (!/^[A-Z]{2}$/.test(countryCode) || !name || name.length > 80) {
-        return res.status(400).json({ error: 'کد کشور باید دو حرف انگلیسی و نام کشور ۱ تا ۸۰ نویسه باشد.' });
-      }
-      const { rows } = await pool.query(
-        'INSERT INTO countries (country_code, name, enabled) VALUES ($1, $2, $3) RETURNING country_code, name, enabled',
-        [countryCode, name, req.body.enabled !== false],
-      );
-      res.status(201).json({ countryCode: rows[0].country_code.trim(), name: rows[0].name, enabled: rows[0].enabled });
-    } catch (error) {
-      if (error.code === '23505') return res.status(409).json({ error: 'این کد کشور قبلاً ثبت شده است.' });
-      next(error);
-    }
-  });
-
-  app.put('/api/admin/countries/:code', requireAdmin, async (req, res, next) => {
-    try {
-      const code = String(req.params.code || '').toUpperCase();
-      const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
-      if (!/^[A-Z]{2}$/.test(code) || !name || name.length > 80) {
-        return res.status(400).json({ error: 'نام کشور باید بین ۱ تا ۸۰ نویسه باشد.' });
-      }
-      const { rows } = await pool.query(
-        'UPDATE countries SET name = $1, enabled = $2, updated_at = NOW() WHERE country_code = $3 RETURNING country_code, name, enabled',
-        [name, req.body.enabled !== false, code],
-      );
-      if (!rows[0]) return res.status(404).json({ error: 'کشور پیدا نشد.' });
-      res.json({ countryCode: rows[0].country_code.trim(), name: rows[0].name, enabled: rows[0].enabled });
-    } catch (error) { next(error); }
-  });
-
-  app.delete('/api/admin/countries/:code', requireAdmin, async (req, res, next) => {
-    try {
-      const code = String(req.params.code || '').toUpperCase();
-      const count = await pool.query('SELECT COUNT(*)::int AS total FROM vpn_servers WHERE country_code = $1', [code]);
-      if (count.rows[0].total > 0) return res.status(409).json({ error: 'این کشور سرور دارد؛ ابتدا سرورهای آن را منتقل یا حذف کنید.' });
-      const result = await pool.query('DELETE FROM countries WHERE country_code = $1', [code]);
-      if (result.rowCount === 0) return res.status(404).json({ error: 'کشور پیدا نشد.' });
-      res.status(204).end();
-    } catch (error) { next(error); }
-  });
-
   app.get('/api/admin/announcements', requireAdmin, async (_req, res, next) => {
     try {
       const { rows } = await pool.query('SELECT id, message, enabled, created_at FROM announcements ORDER BY created_at DESC');
