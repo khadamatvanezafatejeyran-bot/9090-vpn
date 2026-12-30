@@ -46,7 +46,7 @@ function safeProfile(record, includeConfig = false, configKey) {
   const profile = {
     id: record.id,
     name: record.name,
-    countryCode: record.country_code,
+    countryCode: String(record.country_code || '').trim(),
     engine: record.engine,
     protocol: record.protocol,
     accessType: record.access_type || 'free',
@@ -107,7 +107,7 @@ function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKe
       res.json(rows.map((row) => ({
         id: row.id,
         name: row.name,
-        countryCode: row.country_code,
+        countryCode: String(row.country_code || '').trim(),
         engine: row.engine,
         protocol: row.protocol,
       })));
@@ -442,6 +442,34 @@ async function main() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS vpn_servers_archive_before_panel_rebuild
+      (LIKE vpn_servers INCLUDING ALL)
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS panel_migrations (
+      migration_key VARCHAR(120) PRIMARY KEY,
+      applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await pool.query(`
+    DO $
+    BEGIN
+      IF NOT EXISTS (
+        SELECT 1 FROM panel_migrations
+        WHERE migration_key = 'reset_old_server_configs_2026_12_30'
+      ) THEN
+        INSERT INTO vpn_servers_archive_before_panel_rebuild
+        SELECT * FROM vpn_servers
+        ON CONFLICT (id) DO NOTHING;
+        DELETE FROM vpn_servers;
+        DELETE FROM countries
+        WHERE country_code NOT IN ('DE','NL','US','GB','FR','TR','AE','CA','JP','SG','SE','IT','ES','FI','PL');
+        INSERT INTO panel_migrations (migration_key)
+        VALUES ('reset_old_server_configs_2026_12_30');
+      END IF;
+    END $;
   `);
   await pool.query('CREATE INDEX IF NOT EXISTS vpn_servers_enabled_country ON vpn_servers (enabled, country_code)');
   const app = createApp({ pool, adminUsername, adminPassword, sessionSecret, configKey });
