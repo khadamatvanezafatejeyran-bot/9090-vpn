@@ -193,6 +193,32 @@
     renderCountries();
   }
 
+  function setupAccordion() {
+    const panels = [...dashboard.querySelectorAll('[data-accordion]')];
+    function closeAll(except = '') {
+      for (const panel of panels) {
+        if (panel.dataset.accordion === except) continue;
+        const content = panel.querySelector('.accordion-content');
+        const toggle = panel.querySelector('.accordion-toggle');
+        content.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+        panel.classList.remove('is-open');
+      }
+    }
+    for (const panel of panels) {
+      const toggle = panel.querySelector('.accordion-toggle');
+      const content = panel.querySelector('.accordion-content');
+      toggle.addEventListener('click', () => {
+        const willOpen = content.hidden;
+        closeAll(panel.dataset.accordion);
+        content.hidden = !willOpen;
+        toggle.setAttribute('aria-expanded', String(willOpen));
+        panel.classList.toggle('is-open', willOpen);
+        if (willOpen) content.scrollTop = 0;
+      });
+    }
+  }
+
   function message(text, isError = false) {
     notice.textContent = text;
     notice.classList.toggle('error', isError);
@@ -441,6 +467,7 @@
   });
   engine.addEventListener('change', updateProtocols);
   updateProtocols();
+  setupAccordion();
   showDashboard();
   if (token) loadCountries().then(() => Promise.all([loadServers(), loadAnnouncements(), loadBanners()])).catch((error) => message(error.message, true));
 })();
