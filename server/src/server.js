@@ -62,6 +62,7 @@ function safeProfile(record, includeConfig = false, configKey) {
 function createApp({ pool, adminUsername, adminPassword, sessionSecret, configKey }) {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use(helmet({
     contentSecurityPolicy: {
       directives: {
