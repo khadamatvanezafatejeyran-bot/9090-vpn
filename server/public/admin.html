@@ -25,7 +25,9 @@
     </section>
     <section id="dashboard" class="hidden">
       <div class="section-title"><h2>سرورها</h2><button id="logout" class="secondary">خروج</button></div>
-      <section class="panel country-panel">
+      <section class="panel accordion-panel" data-accordion="countries">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="countries-toggle" aria-expanded="false" aria-controls="countries-content"><span>مدیریت کشورها</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button><button type="button" id="refresh-countries" class="secondary">بروزرسانی</button></div>
+        <div class="accordion-content" id="countries-content" hidden>
         <div class="section-title"><h3>مدیریت کشورها</h3><button type="button" id="refresh-countries" class="secondary">بروزرسانی</button></div>
         <form id="country-form">
           <div class="grid">
@@ -37,8 +39,12 @@
         </form>
         <p class="hint">پرچم بر اساس کد دوحرفی کشور به‌صورت خودکار نمایش داده می‌شود. برای حذف کشور، ابتدا سرورهای وابسته را حذف یا به کشور دیگری منتقل کنید.</p>
         <section id="country-list" class="country-list" aria-live="polite"></section>
+
+        </div>
       </section>
-      <section class="panel">
+      <section class="panel accordion-panel" data-accordion="announcements">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="announcements-toggle" aria-expanded="false" aria-controls="announcements-content"><span>مدیریت نوار اطلاع‌رسانی</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button><button type="button" id="refresh-announcements" class="secondary">بروزرسانی</button></div>
+        <div class="accordion-content" id="announcements-content" hidden>
         <div class="section-title"><h3>مدیریت نوار اطلاع‌رسانی</h3><button type="button" id="refresh-announcements" class="secondary">بروزرسانی</button></div>
         <form id="announcement-form">
           <input type="hidden" name="id">
@@ -48,8 +54,12 @@
         </form>
         <p class="hint">پیام‌های فعال از طریق API برای نمایش در نوار متحرک اپلیکیشن ارائه می‌شوند.</p>
         <section id="announcement-list" class="content-list" aria-live="polite"></section>
+
+        </div>
       </section>
-      <section class="panel">
+      <section class="panel accordion-panel" data-accordion="banners">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="banners-toggle" aria-expanded="false" aria-controls="banners-content"><span>مدیریت بنر تبلیغاتی</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button><button type="button" id="refresh-banner" class="secondary">بروزرسانی</button></div>
+        <div class="accordion-content" id="banners-content" hidden>
         <div class="section-title"><h3>مدیریت بنر تبلیغاتی</h3><button type="button" id="refresh-banner" class="secondary">بروزرسانی</button></div>
         <form id="banner-form">
           <input type="hidden" name="id">
@@ -63,8 +73,12 @@
         </form>
         <p class="hint">فقط نشانی‌های HTTPS پذیرفته می‌شوند. بنر فعال از API عمومی اپلیکیشن قابل دریافت خواهد بود.</p>
         <section id="banner-list" class="content-list" aria-live="polite"></section>
+
+        </div>
       </section>
-      <section class="panel">
+      <section class="panel accordion-panel" data-accordion="configs">
+        <div class="accordion-heading"><button type="button" class="accordion-toggle" id="configs-toggle" aria-expanded="false" aria-controls="configs-content"><span>افزودن و مدیریت سرورها</span><span class="accordion-chevron" aria-hidden="true">⌄</span></button></div>
+        <div class="accordion-content" id="configs-content" hidden>
         <h3 id="form-title">افزودن سرور</h3>
         <form id="server-form">
           <input type="hidden" name="id">
@@ -79,6 +93,8 @@
           <div class="actions"><button type="submit">ذخیرهٔ امن</button><button type="button" id="cancel-edit" class="secondary hidden">لغو ویرایش</button></div>
         </form>
         <p class="hint">کانفیگ‌ها در پایگاه‌داده رمزگذاری می‌شوند. هرگز کلید یا کانفیگ را در مخزن، پیام‌ها یا لاگ‌ها قرار ندهید.</p>
+
+        </div>
       </section>
       <section id="server-list" class="server-list" aria-live="polite"></section>
     </section>
