@@ -418,7 +418,7 @@ async function main() {
       ('FR', 'فرانسه'), ('TR', 'ترکیه'), ('AE', 'امارات'), ('CA', 'کانادا'),
       ('JP', 'ژاپن'), ('SG', 'سنگاپور'), ('SE', 'سوئد'), ('IT', 'ایتالیا'),
       ('ES', 'اسپانیا'), ('FI', 'فنلاند'), ('PL', 'لهستان')
-    ON CONFLICT (country_code) DO NOTHING
+    ON CONFLICT (country_code) DO UPDATE SET name = EXCLUDED.name, enabled = TRUE, updated_at = NOW()
   `);
   await pool.query(`
     CREATE TABLE IF NOT EXISTS announcements (
