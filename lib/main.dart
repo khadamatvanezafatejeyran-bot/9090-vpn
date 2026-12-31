@@ -9,6 +9,7 @@ import 'services/api_service.dart';
 import 'services/vpn_service.dart';
 import 'pages/settings_page.dart';
 import 'pages/connection_progress_page.dart';
+import 'pages/emergency_connection_page.dart';
 import 'services/app_theme_controller.dart';
 import 'localization/app_strings.dart';
 
@@ -412,6 +413,30 @@ class _HomePageState extends State<HomePage> {
                       style: const TextStyle(color: Color(0xFFFF9EAA)),
                     ),
                   ],
+                  const SizedBox(height: 22),
+                  Card(
+                    elevation: 0,
+                    color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: .42),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: BorderSide(color: Theme.of(context).colorScheme.secondary.withValues(alpha: .35)),
+                    ),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                      leading: Icon(Icons.emergency_outlined, color: Theme.of(context).colorScheme.secondary, size: 30),
+                      title: Text(
+                        AppStrings.of(AppStrings.languageNotifier.value).ui('emergencyConnection'),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(AppStrings.of(AppStrings.languageNotifier.value).ui('emergencySubtitle')),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const EmergencyConnectionPage(),
+                        ),
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 14),
                   Text(
                     AppStrings.of(AppStrings.languageNotifier.value).ui('configFetched'),
