@@ -48,3 +48,10 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#263951;color:var(
 @media(max-width:380px){.country-list{grid-template-columns:1fr}}
 
 .ad-slot{padding:12px 14px;margin:12px 0;border:1px solid var(--line);border-radius:13px;background:#0b192a}.ad-slot>strong{display:block;color:var(--text);font-size:14px}
+
+.resilient-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.resilient-option{display:grid;gap:6px;padding:15px;border:1px dashed #39709b;border-radius:14px;background:linear-gradient(145deg,rgba(17,43,69,.65),rgba(8,24,42,.8))}
+.resilient-option strong{font-size:14px;color:var(--text)}
+.resilient-option span{font-size:12px;line-height:1.8;color:var(--muted)}
+.resilient-option small{font-size:11px;color:#75b5ff}
+@media(max-width:700px){.resilient-options{grid-template-columns:1fr}}
