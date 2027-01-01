@@ -1,0 +1,37 @@
+import 'package:flutter_singbox_client/flutter_singbox_client.dart';
+
+final client = SingboxClient();
+
+// Initialize once at app startup
+await client.initialize();
+
+// Request VPN permission (VPN mode only)
+if (!await client.requestVPNPermission()) return;
+
+// Validate config — throws with the Go core's error message on failure
+try {
+  await client.checkConfig(myConfigJson);
+} catch (e) {
+  showError('$e');
+  return;
+}
+
+// Connect
+await client.connect(SessionOptions(
+  config: myConfigJson,
+  networkMode: NetworkMode.vpn,
+  notification: NotificationConfig(
+    title: 'My VPN',
+    showTrafficStats: true,
+    showStopButton: true,
+    stopButtonLabel: 'Disconnect',
+  ),
+));
+
+// Subscribe to live events
+client.serviceStateStream.listen((state) => print('State: $state'));
+client.trafficStatsStream.listen((s) => print('↑${s.uplinkBps} ↓${s.downlinkBps}'));
+client.faultStream.listen((error) => showSnackbar(error));
+
+// Disconnect
+await client.disconnect();
