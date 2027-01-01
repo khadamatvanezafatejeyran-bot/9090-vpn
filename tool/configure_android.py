@@ -144,48 +144,22 @@ def configure_release_signing():
         sys.exit("Android Kotlin Gradle file is missing.")
     text = gradle.read_text(encoding="utf-8")
 
-    old_properties_block = (
-        'val keystoreProperties = java.util.Properties()\n'
-        'val keystorePropertiesFile = rootProject.file("key.properties")\n'
-        'keystoreProperties.load(keystorePropertiesFile.inputStream())\n\n'
-    )
-    properties_block = (
-        'import java.util.Properties\n\n'
-        'val keystoreProperties = Properties()\n'
-        'val keystorePropertiesFile = rootProject.file("key.properties")\n'
-        'keystoreProperties.load(keystorePropertiesFile.inputStream())\n\n'
-    )
-    if "import java.util.Properties" not in text:
-        if old_properties_block in text:
-            text = text.replace(old_properties_block, properties_block, 1)
-        elif 'val keystoreProperties = Properties()' not in text:
-            text = properties_block + text
-
-    text = text.replace(
-        'keystoreProperties["keyAlias"] as String',
-        'keystoreProperties.getProperty("keyAlias")',
-    )
-    text = text.replace(
-        'keystoreProperties["keyPassword"] as String',
-        'keystoreProperties.getProperty("keyPassword")',
-    )
-    text = text.replace(
-        'keystoreProperties["storeFile"] as String',
-        'keystoreProperties.getProperty("storeFile")',
-    )
-    text = text.replace(
-        'keystoreProperties["storePassword"] as String',
-        'keystoreProperties.getProperty("storePassword")',
-    )
+    if 'val keystoreProperties = java.util.Properties()' not in text:
+        text = (
+            'val keystoreProperties = java.util.Properties()\n'
+            'val keystorePropertiesFile = rootProject.file("key.properties")\n'
+            'keystoreProperties.load(keystorePropertiesFile.inputStream())\n\n'
+            + text
+        )
 
     if 'create("release") {' not in text:
         marker = "    buildTypes {"
         signing = """    signingConfigs {
         create("release") {
-            keyAlias = keystoreProperties.getProperty("keyAlias")
-            keyPassword = keystoreProperties.getProperty("keyPassword")
-            storeFile = file(keystoreProperties.getProperty("storeFile"))
-            storePassword = keystoreProperties.getProperty("storePassword")
+            keyAlias = keystoreProperties["keyAlias"] as String
+            keyPassword = keystoreProperties["keyPassword"] as String
+            storeFile = file(keystoreProperties["storeFile"] as String)
+            storePassword = keystoreProperties["storePassword"] as String
         }
     }
 

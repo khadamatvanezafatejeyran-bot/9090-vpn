@@ -111,9 +111,6 @@ class ConfigureAndroidTest(unittest.TestCase):
         self.assertIn(env["ADMOB_APP_ID"], manifest)
         self.assertIn('create("release")', gradle)
         self.assertIn('signingConfig = signingConfigs.getByName("release")', gradle)
-        self.assertIn("import java.util.Properties", gradle)
-        self.assertIn('keystoreProperties.getProperty("keyAlias")', gradle)
-        self.assertNotIn(" as String", gradle)
         self.assertIn(env["ANDROID_KEY_PASSWORD"], properties)
         self.assertEqual(
             (self.root / "android/app/upload-keystore.jks").read_bytes(),
