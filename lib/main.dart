@@ -309,29 +309,58 @@ class _HomePageState extends State<HomePage> {
     final connected = _state == VpnConnectionState.connected;
     return Scaffold(
       appBar: AppBar(
-        centerTitle: true,
-        title: Text(
-          _formatRemainingTime(),
-          style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.2),
-        ),
-        actions: [
-          IconButton(
-            tooltip: AppStrings.of(AppStrings.languageNotifier.value).settings,
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const SettingsPage(),
+        automaticallyImplyLeading: false,
+        titleSpacing: 8,
+        title: Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  _formatRemainingTime(),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                  ),
                 ),
-              );
-            },
-            icon: const Icon(Icons.settings_outlined),
-          ),
-          IconButton(
-            tooltip: AppStrings.of(AppStrings.languageNotifier.value).refresh,
-            onPressed: _loading || _busy ? null : _loadServers,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: Image.asset(
+                  'assets/images/9090-vpn-logo.png',
+                  width: 52,
+                  height: 52,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: AppStrings.of(AppStrings.languageNotifier.value).settings,
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SettingsPage(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.settings_outlined),
+                  ),
+                  IconButton(
+                    tooltip: AppStrings.of(AppStrings.languageNotifier.value).refresh,
+                    onPressed: _loading || _busy ? null : _loadServers,
+                    icon: const Icon(Icons.refresh),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
       body: SafeArea(
         child: Column(
@@ -340,34 +369,10 @@ class _HomePageState extends State<HomePage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(22),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(26),
-                      gradient: LinearGradient(
-                        colors: dark
-                            ? const [Color(0xFF172D43), Color(0xFF102238)]
-                            : [Theme.of(context).colorScheme.primaryContainer, Theme.of(context).colorScheme.surfaceContainerHighest],
-                      ),
-                      border: Border.all(color: accent.withValues(alpha: .28)),
-                    ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                     child: Column(
                       children: [
-                        Image.asset(
-                          'assets/images/9090-vpn-logo.png',
-                          width: 76,
-                          height: 76,
-                          fit: BoxFit.contain,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _stateLabel(),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: connected ? accent : foreground.withValues(alpha: .7),
-                          ),
-                        ),
-                        const SizedBox(height: 18),
                         SizedBox(
                           width: 150,
                           height: 150,
@@ -378,15 +383,33 @@ class _HomePageState extends State<HomePage> {
                               shape: const CircleBorder(),
                               side: BorderSide(color: accent, width: 2),
                               backgroundColor: accent.withValues(alpha: .09),
+                              padding: EdgeInsets.zero,
                             ),
                             child: _busy
                                 ? const CircularProgressIndicator()
-                                : Icon(
-                                    connected
-                                        ? Icons.stop_rounded
-                                        : Icons.power_settings_new,
-                                    size: 54,
-                                    color: accent,
+                                : Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        _stateLabel(),
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: connected
+                                              ? accent
+                                              : foreground.withValues(alpha: .7),
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Icon(
+                                        connected
+                                            ? Icons.stop_rounded
+                                            : Icons.power_settings_new,
+                                        size: 48,
+                                        color: accent,
+                                      ),
+                                    ],
                                   ),
                           ),
                         ),
