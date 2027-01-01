@@ -83,6 +83,9 @@ class _HomePageState extends State<HomePage> {
   String? _error;
   bool _loading = true;
   bool _busy = false;
+  Timer? _autoDisconnectTimer;
+  DateTime? _autoDisconnectAt;
+  int _remainingSeconds = 120 * 60;
 
   @override
   void initState() {
@@ -91,6 +94,10 @@ class _HomePageState extends State<HomePage> {
     _api = widget.api ?? ApiService();
     _state = _vpn.currentState;
     _stateSubscription = _vpn.stateChanges.listen((state) {
+      if (state == VpnConnectionState.disconnected ||
+          state == VpnConnectionState.error) {
+        _stopAutoDisconnectTimer();
+      }
       if (mounted) setState(() => _state = state);
     });
     unawaited(_loadServers());
@@ -104,6 +111,7 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     AppStrings.languageNotifier.removeListener(_onLanguageChanged);
     _stateSubscription?.cancel();
+    _autoDisconnectTimer?.cancel();
     super.dispose();
   }
 
@@ -172,6 +180,7 @@ class _HomePageState extends State<HomePage> {
       if (_vpn.currentState != VpnConnectionState.connected) {
         throw const VpnConnectionException();
       }
+      _startAutoDisconnectTimer();
 
       await minimumDisplayTime;
       if (progressRoute.isActive && navigator.mounted) {
@@ -195,7 +204,46 @@ class _HomePageState extends State<HomePage> {
   }
 
 
+  void _startAutoDisconnectTimer() {
+    _autoDisconnectTimer?.cancel();
+    _remainingSeconds = 120 * 60;
+    _autoDisconnectAt = DateTime.now().add(const Duration(minutes: 120));
+    _autoDisconnectTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      final deadline = _autoDisconnectAt;
+      if (deadline == null) {
+        timer.cancel();
+        return;
+      }
+      final remaining = deadline.difference(DateTime.now()).inSeconds;
+      if (remaining <= 0) {
+        timer.cancel();
+        _autoDisconnectTimer = null;
+        _autoDisconnectAt = null;
+        if (mounted) setState(() => _remainingSeconds = 0);
+        unawaited(_disconnect());
+        return;
+      }
+      if (mounted) setState(() => _remainingSeconds = remaining);
+    });
+  }
+
+  void _stopAutoDisconnectTimer() {
+    _autoDisconnectTimer?.cancel();
+    _autoDisconnectTimer = null;
+    _autoDisconnectAt = null;
+    _remainingSeconds = 120 * 60;
+  }
+
+  String _formatRemainingTime() {
+    final hours = _remainingSeconds ~/ 3600;
+    final minutes = (_remainingSeconds % 3600) ~/ 60;
+    final seconds = _remainingSeconds % 60;
+    return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+  }
+
   Future<void> _disconnect() async {
+    _stopAutoDisconnectTimer();
+    if (mounted) setState(() {});
     setState(() {
       _busy = true;
       _error = null;
@@ -262,9 +310,9 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: const Text(
-          '9090 VPN',
-          style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.4),
+        title: Text(
+          _formatRemainingTime(),
+          style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.2),
         ),
         actions: [
           IconButton(
@@ -307,20 +355,11 @@ class _HomePageState extends State<HomePage> {
                       children: [
                         Image.asset(
                           'assets/images/9090-vpn-logo.png',
-                          width: 96,
-                          height: 96,
+                          width: 76,
+                          height: 76,
                           fit: BoxFit.contain,
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          connected ? AppStrings.of(AppStrings.languageNotifier.value).ui('engineActive') : '9090 VPN',
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 4),
                         Text(
                           _stateLabel(),
                           textAlign: TextAlign.center,
