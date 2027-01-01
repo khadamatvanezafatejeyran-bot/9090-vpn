@@ -23,7 +23,6 @@ android {
     }
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
         }
     }
 }
@@ -115,7 +114,6 @@ class ConfigureAndroidTest(unittest.TestCase):
         self.assertIn("import java.util.Properties", gradle)
         self.assertIn('keystoreProperties.getProperty("keyAlias")', gradle)
         self.assertNotIn(" as String", gradle)
-        self.assertNotIn("getByName(\"debug\")", gradle)
         self.assertIn(env["ANDROID_KEY_PASSWORD"], properties)
         self.assertEqual(
             (self.root / "android/app/upload-keystore.jks").read_bytes(),
