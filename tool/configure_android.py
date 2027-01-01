@@ -178,9 +178,11 @@ def configure_release_signing():
         'keystoreProperties.getProperty("storePassword")',
     )
 
-    if 'create("release") {' not in text:
-        marker = "    buildTypes {"
-        signing = """    signingConfigs {
+    signing_block_pattern = re.compile(
+        r'(?ms)^    signingConfigs\s*\{.*?^    \}\n\n',
+    )
+    text = signing_block_pattern.sub("", text)
+    signing = """    signingConfigs {
         create("release") {
             keyAlias = keystoreProperties.getProperty("keyAlias")
             keyPassword = keystoreProperties.getProperty("keyPassword")
@@ -190,9 +192,16 @@ def configure_release_signing():
     }
 
 """
-        if marker not in text:
-            sys.exit("Could not locate Android buildTypes for release signing.")
-        text = text.replace(marker, signing + marker, 1)
+    marker = "    buildTypes {"
+    if marker not in text:
+        sys.exit("Could not locate Android buildTypes for release signing.")
+    text = text.replace(marker, signing + marker, 1)
+
+    text = re.sub(
+        r'(?m)^(\s*)signingConfig\s*=.*\n',
+        '',
+        text,
+    )
 
     release_pattern = re.compile(
         r'(buildTypes\s*\{\s*release\s*\{)(.*?)(\n\s{8}\})',
